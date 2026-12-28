@@ -90,7 +90,8 @@ const RIM = new Vector3(0.85, 0.35, -0.4).normalize()
 
 /** Around the outline the map needs room for a ray to come closer. */
 const MARGIN = 0.12
-const TEXELS = 256
+/** About one for every pixel of the bolt, or its corners would show steps. */
+const TEXELS = 1024
 
 /** Draws the map: direction out of the letter in yz, distance to it in x. */
 async function measure(

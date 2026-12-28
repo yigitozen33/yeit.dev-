@@ -38,7 +38,7 @@
 
 .glass-clouds img {
   position: absolute;
-  width: max(32rem, 70vw);
+  width: max(32rem, var(--width) * 0.85);
   max-width: none;
   height: auto;
 }
@@ -55,6 +55,8 @@
 
 .glass-stage {
   position: relative;
+  /* At rest the near end is the longer one: this puts the logo in the middle. */
+  left: calc(var(--width) * -0.033);
   width: var(--width);
   aspect-ratio: 20 / 11;
   margin: 0 auto;
@@ -93,6 +95,19 @@
   cursor: grabbing;
 }
 
+/* All of the frame can be grabbed, but the ring goes round the logo. */
+.glass-stage button:focus-visible {
+  outline: none;
+}
+
+.glass-stage button:focus-visible::after {
+  position: absolute;
+  inset: 24% 4.5% 20% 11%;
+  outline: 1.5px solid var(--foreground);
+  border-radius: 1rem;
+  content: "";
+}
+
 /* Phones: the bolt sits above the word, and the clouds drop out of its way. */
 @media (max-width: 639px) {
   .glass-hero {
@@ -102,10 +117,22 @@
   }
 
   .glass-stage {
+    left: 0;
     aspect-ratio: 20 / 19;
+  }
+
+  .glass-stage button:focus-visible::after {
+    inset: 10% 6% 8% 9%;
   }
 
   .glass-clouds {
     top: 3rem;
+  }
+}
+
+/* So narrow that the header takes two lines. */
+@media (max-width: 22rem) {
+  .glass-hero {
+    padding-top: 6.5rem;
   }
 }

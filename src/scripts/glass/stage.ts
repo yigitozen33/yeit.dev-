@@ -17,8 +17,9 @@ const PITCH = 0.15
 const THROW = 14
 const NUDGE = 5
 
-/** What one frame may take, in milliseconds. */
-const BUDGET = 16
+/** What one frame may take, in milliseconds, and the most rays it may send. */
+const BUDGET = 10
+const RAYS = 8e6
 
 let opened = false
 
@@ -93,21 +94,21 @@ export async function stage(
     glass.draw(yaw.at, tilt, lampX.at, lampY.at)
   }
 
-  let ratio = Math.min(devicePixelRatio, 2)
+  let rays = RAYS
   const fit = () => {
-    glass.resize(canvas.clientWidth, canvas.clientHeight, ratio)
+    const sent = glass.resize(canvas.clientWidth, canvas.clientHeight, rays)
     paint(glass.page, canvas, hero)
     glass.seen()
     draw()
+    return sent
   }
 
-  // An audition out of sight. Cost goes by area, so a slow GPU gets fewer
-  // pixels, and one that can't fill even those leaves the stage to the still.
-  fit()
+  // An audition out of sight: a slower GPU gets fewer rays, and one that can't
+  // send even one for every pixel leaves the stage to the still.
+  const sent = fit()
   const cost = Math.min(...[1, 2, 3].map(() => time(canvas, draw)))
-  const affordable = ratio * Math.sqrt(BUDGET / cost)
-  if (affordable < 0.7) return life.abort()
-  ratio = Math.min(ratio, Math.max(affordable, 1))
+  rays = Math.min(rays, (sent * BUDGET) / cost)
+  if (rays < canvas.clientWidth * canvas.clientHeight) return life.abort()
   const size = new ResizeObserver(fit)
   size.observe(canvas)
   signal.addEventListener("abort", () => size.disconnect())

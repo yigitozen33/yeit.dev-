@@ -417,12 +417,18 @@ export async function createGlass(
     seen() {
       behind.needsUpdate = true
     },
-    resize(width: number, height: number, ratio: number) {
-      renderer.setPixelRatio(ratio)
+    /**
+     * Spends `rays`, the most one frame may send, on sharpness first and then
+     * on up to four for every pixel. Returns how many it does send.
+     */
+    resize(width: number, height: number, rays: number) {
+      const sharpest = Math.min(devicePixelRatio, 2)
+      const affordable = Math.sqrt(rays / (width * height))
+      renderer.setPixelRatio(Math.min(sharpest, affordable))
       renderer.setSize(width, height, false)
-      renderer.getDrawingBufferSize(size.value)
-      // A small picture crowds more into every pixel, and has rays to spare.
-      samples.value = size.value.x * size.value.y < 1.5e6 ? 4 : 2
+      const { x, y } = renderer.getDrawingBufferSize(size.value)
+      samples.value = Math.min(Math.max(Math.floor(rays / x / y), 1), 4)
+      return samples.value * x * y
     },
     /** `x` and `y` move the lamp, from -1 to 1. */
     draw(yaw: number, pitch: number, x: number, y: number) {

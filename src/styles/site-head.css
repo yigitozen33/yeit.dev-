@@ -1,6 +1,6 @@
 /*
-  The header, on every page: the name at one end, where to find me at the
-  other. It shares a grid cell with the intro (layouts/main.astro) and lies
+  The header, on every page: where to find me at one end and, away from home,
+  the name at the other. It shares a grid cell with the intro (layouts/main.astro) and lies
   over its top, so only the words take the pointer. Without an intro, its
   bottom padding is the space before the page.
 */
@@ -25,8 +25,9 @@
   pointer-events: auto;
 }
 
-.site-header h1 {
-  font-weight: 400;
+/* At home it stands alone, still at its own end. */
+.site-header h1 + p {
+  margin-inline-start: auto;
 }
 
 /* See-through ink: the muted grey on paper, and dark enough on the sky. */
@@ -42,7 +43,7 @@
   transition: text-decoration-color 150ms ease;
 }
 
-/* The name looks the same on every page, so it can hold still between them. */
+/* The name is a way home, not one of the places: no line until it is pointed at. */
 .site-header > a {
   text-decoration-color: transparent;
 }

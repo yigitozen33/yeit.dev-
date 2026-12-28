@@ -1,0 +1,40 @@
+---
+import { getCollection, render } from "astro:content"
+
+import Layout from "@/layouts/main.astro"
+import { formatDate, visiblePosts } from "@/lib/blog"
+
+export async function getStaticPaths() {
+  const posts = visiblePosts(await getCollection("blog"), import.meta.env.DEV)
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }))
+}
+
+const { post } = Astro.props
+const { title, description, pubDate, updatedDate } = post.data
+const { Content } = await render(post)
+---
+
+<Layout title={title} description={description}>
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <a href="/blog" class="text-sm text-muted-foreground hover:underline">
+      Tüm yazılar
+    </a>
+    <article class="mt-8">
+      <h1 class="text-3xl font-medium text-balance">{title}</h1>
+      <p class="mt-2 text-sm text-muted-foreground">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        {updatedDate && (
+          <>
+            , güncelleme{" "}
+            <time datetime={updatedDate.toISOString()}>
+              {formatDate(updatedDate)}
+            </time>
+          </>
+        )}
+      </p>
+      <div class="mt-8 prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-code:before:content-none prose-code:after:content-none">
+        <Content />
+      </div>
+    </article>
+  </main>
+</Layout>

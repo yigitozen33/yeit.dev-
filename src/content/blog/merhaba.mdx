@@ -1,0 +1,32 @@
+---
+title: Örnek yazı
+description: Bu blogda yazıların nasıl eklendiğini gösteren örnek.
+pubDate: 2026-12-28
+---
+
+import { Button } from "@/components/ui/button"
+
+Bu dosya `src/content/blog/merhaba.mdx`. Dosyanın adı yazının adresi olur: `/blog/merhaba`.
+
+## Yeni yazı
+
+Aynı klasöre yeni bir `.mdx` dosyası ekle:
+
+```yaml
+---
+title: Yazının başlığı
+description: Listede ve arama sonuçlarında görünen kısa özet.
+pubDate: 2026-12-28
+draft: true
+---
+```
+
+`draft: true` olan yazı yalnızca `pnpm dev` ile görünür, yayına çıkmaz.
+
+## Bileşen kullanmak
+
+MDX içinde shadcn bileşenleri de çalışır:
+
+<Button>Örnek buton</Button>
+
+Dialog gibi etkileşimli bileşenlere `client:visible` eklemek gerekir.

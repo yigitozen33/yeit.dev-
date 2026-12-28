@@ -11,7 +11,8 @@ import { currentLang } from "./language"
   scrolling the page outside it lets go.
 
   One bar serves whichever card is in the middle, and moves from head to head
-  as the row travels. In a sheet it joins a copy of the card's head.
+  as the row travels. The head that has it stays in the middle of the screen.
+  In a sheet the bar joins a copy of the card's head.
 */
 
 /** The shop is laid out this wide and scaled down to the card. */
@@ -133,6 +134,7 @@ if (root) {
     row.style.setProperty("--zoom", String(zoom))
     view.style.setProperty("--at", String(at))
     if (!open) pass(Math.min(cards.length - 1, Math.max(0, Math.round(at))))
+    row.style.setProperty("--off", `${(at - current) * shape.pitch}px`)
   }
   function wake() {
     frame ||= requestAnimationFrame(move)

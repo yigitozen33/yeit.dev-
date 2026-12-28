@@ -95,12 +95,6 @@ const still = {
       </span>
     </span>
     <div class="theme-bar">
-      <a {...external} data-to="store">
-        <Words tr="Tema sayfası" en="Theme page" />
-      </a>
-      <a {...external} data-to="demo">
-        <Words tr="Yeni sekmede aç" en="Open in new tab" />
-      </a>
       <button type="button">
         <span class="when-shut">
           <Words tr="Mağazayı aç" en="Open shop" />
@@ -112,6 +106,14 @@ const still = {
           </svg>
         </span>
       </button>
+      <div class="theme-links">
+        <a {...external} data-to="store">
+          <Words tr="Tema sayfası" en="Theme page" />
+        </a>
+        <a {...external} data-to="demo">
+          <Words tr="Yeni sekmede aç" en="Open in new tab" />
+        </a>
+      </div>
     </div>
     <div class="theme-progress" aria-hidden="true">
       <Wave className="size-6 gap-0.5" />

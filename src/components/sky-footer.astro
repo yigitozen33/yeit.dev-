@@ -11,6 +11,7 @@ import { NAME } from "@/data/home"
 import { visiblePosts } from "@/lib/blog"
 import { url } from "@/lib/url"
 
+const posts = visiblePosts(await getCollection("blog"), import.meta.env.DEV)
 const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
 
 const image = { alt: "", loading: "lazy", decoding: "async" } as const
@@ -49,18 +50,24 @@ const image = { alt: "", loading: "lazy", decoding: "async" } as const
     <a href={url("/")} class="hover:underline">
       {NAME}
     </a>
-    <nav class="flex gap-5">
-      <a href={url("/blog")} class="hover:underline">
-        <Words tr="Yazılar" en="Writing" />
-      </a>
-      {notes.length > 0 && (
-        <a href={url("/notes")} class="hover:underline">
-          <Words tr="Notlar" en="Notes" />
-        </a>
-      )}
-      <a href={url("/rss.xml")} class="hover:underline">
-        RSS
-      </a>
-    </nav>
+    {posts.length + notes.length > 0 && (
+      <nav class="flex gap-5">
+        {posts.length > 0 && (
+          <a href={url("/blog")} class="hover:underline">
+            <Words tr="Yazılar" en="Writing" />
+          </a>
+        )}
+        {notes.length > 0 && (
+          <a href={url("/notes")} class="hover:underline">
+            <Words tr="Notlar" en="Notes" />
+          </a>
+        )}
+        {posts.length > 0 && (
+          <a href={url("/rss.xml")} class="hover:underline">
+            RSS
+          </a>
+        )}
+      </nav>
+    )}
   </div>
 </footer>

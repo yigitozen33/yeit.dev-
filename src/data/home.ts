@@ -33,6 +33,12 @@ export const BIO: Words = {
   en: "Frontend developer at ikas.",
 }
 
+/** Under the clock. "ikas" is set as a link, with the bolt before it. */
+export const ABOUT: Words = {
+  tr: "Frontend developer’ım. ikas’ta mağazalar için tema yapıyorum.",
+  en: "I’m a frontend developer. I build storefront themes at ikas.",
+}
+
 /*
   The header's sentence, "Find me on X or GitHub". A place with no address is
   left out.
@@ -65,10 +71,5 @@ export const elsewhere: Line[] = [
     name: "GitHub",
     note: { tr: "@yigitozen33", en: "@yigitozen33" },
     href: "https://github.com/yigitozen33",
-  },
-  {
-    name: "RSS",
-    note: { tr: "yeni yazılar", en: "new posts" },
-    href: "/rss.xml",
   },
 ]

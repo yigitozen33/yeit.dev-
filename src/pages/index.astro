@@ -1,13 +1,14 @@
 ---
 import { getCollection } from "astro:content"
 
+import Bolt from "@/assets/bolt.svg"
 import Ikas from "@/assets/ikas.svg"
 import GlassHero from "@/components/glass-hero.astro"
 import Row from "@/components/row.astro"
 import Skill from "@/components/skill.astro"
 import ThemeGallery from "@/components/theme-gallery.astro"
 import Words from "@/components/words.astro"
-import { BIO, elsewhere, skills, work } from "@/data/home"
+import { ABOUT, BIO, elsewhere, skills, work } from "@/data/home"
 import Layout from "@/layouts/main.astro"
 import { visiblePosts } from "@/lib/blog"
 import { url } from "@/lib/url"
@@ -82,6 +83,25 @@ const sections = [
       </span>
       <svg class="tally" data-tally role="img" height="9"></svg>
     </div>
+    <p class="about">
+      {(["tr", "en"] as const).map((lang) => {
+        const [before, after] = ABOUT[lang].split("ikas")
+        return (
+          <span data-t={lang} lang={lang}>
+            {before}
+            <a
+              href="https://ikas.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Bolt fill="currentColor" aria-hidden="true" />
+              <span>ikas</span>
+            </a>
+            {after}
+          </span>
+        )
+      })}
+    </p>
   </div>
 
   <div class="mt-16 flex flex-col gap-14">

@@ -29,14 +29,19 @@ export const BIO: Words = {
 
 /*
   The header's sentence, "Find me on X or GitHub". A place with no address is
-  left out, so filling in X's is all it takes to add it.
+  left out.
 */
 export const places: Place[] = [
-  { name: "X", suffix: "’te", href: "" },
+  { name: "X", suffix: "’te", href: "https://x.com/yigeyn" },
   { name: "GitHub", suffix: "’da", href: "https://github.com/yigitozen33" },
 ]
 
 export const elsewhere: Line[] = [
+  {
+    name: "X",
+    note: { tr: "@yigeyn", en: "@yigeyn" },
+    href: "https://x.com/yigeyn",
+  },
   {
     name: "GitHub",
     note: { tr: "@yigitozen33", en: "@yigitozen33" },

@@ -2,6 +2,7 @@
 import Words from "@/components/words.astro"
 import type { Line } from "@/data/home"
 import { formatMonth } from "@/lib/blog"
+import { url } from "@/lib/url"
 
 interface Props extends Line {
   date?: Date
@@ -14,7 +15,7 @@ const external = href.startsWith("http")
 <li>
   <div class="row">
     <a
-      href={href}
+      href={external ? href : url(href)}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
     >

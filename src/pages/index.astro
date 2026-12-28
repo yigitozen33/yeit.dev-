@@ -6,6 +6,7 @@ import Words from "@/components/words.astro"
 import { BIO, elsewhere, NAME, software, work } from "@/data/home"
 import Layout from "@/layouts/main.astro"
 import { visiblePosts } from "@/lib/blog"
+import { url } from "@/lib/url"
 
 const posts = visiblePosts(await getCollection("blog"), import.meta.env.DEV)
 const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
@@ -75,7 +76,7 @@ const sections = [
       <section data-in style={`--at: ${220 + index * 60}ms`}>
         <h2 class="mb-2 font-normal text-muted-foreground">
           {href ? (
-            <a href={href} class="link">
+            <a href={url(href)} class="link">
               <Words tr={tr} en={en} />
             </a>
           ) : (

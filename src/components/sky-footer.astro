@@ -7,6 +7,7 @@ import far from "@/assets/clouds/sky.avif"
 import Words from "@/components/words.astro"
 import { NAME } from "@/data/home"
 import { visiblePosts } from "@/lib/blog"
+import { url } from "@/lib/url"
 
 const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
 
@@ -32,19 +33,19 @@ const image = { alt: "", loading: "lazy", decoding: "async" } as const
   ))}
 
   <div class="mx-auto flex w-full max-w-[640px] flex-wrap justify-between gap-x-6 gap-y-1 px-6 pb-10 text-small">
-    <a href="/" class="hover:underline">
+    <a href={url("/")} class="hover:underline">
       {NAME}
     </a>
     <nav class="flex gap-5">
-      <a href="/blog" class="hover:underline">
+      <a href={url("/blog")} class="hover:underline">
         <Words tr="Yazılar" en="Writing" />
       </a>
       {notes.length > 0 && (
-        <a href="/notes" class="hover:underline">
+        <a href={url("/notes")} class="hover:underline">
           <Words tr="Notlar" en="Notes" />
         </a>
       )}
-      <a href="/rss.xml" class="hover:underline">
+      <a href={url("/rss.xml")} class="hover:underline">
         RSS
       </a>
     </nav>

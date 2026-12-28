@@ -1,6 +1,7 @@
 ---
 import Words from "@/components/words.astro"
 import Layout from "@/layouts/main.astro"
+import { url } from "@/lib/url"
 ---
 
 <Layout title="Sayfa bulunamadı">
@@ -8,7 +9,7 @@ import Layout from "@/layouts/main.astro"
     <Words tr="Sayfa bulunamadı" en="Page not found" />
   </h1>
   <p class="mt-10 text-small">
-    <a href="/" class="link">
+    <a href={url("/")} class="link">
       <Words tr="Ana sayfa" en="Home" />
     </a>
   </p>

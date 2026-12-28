@@ -21,7 +21,7 @@ document.addEventListener("click", (event) => {
   const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]")
   if (!link || link.origin !== location.origin) return
   const title = link.querySelector<HTMLElement>(".name")
-  if (!title || !/^\/(blog|notes)\/./.test(link.pathname)) return
+  if (!title || !/\/(blog|notes)\/./.test(link.pathname)) return
   if (heading) heading.style.viewTransitionName = ""
   title.style.viewTransitionName = NAME
 })

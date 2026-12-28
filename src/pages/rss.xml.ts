@@ -4,18 +4,19 @@ import type { APIContext } from "astro"
 
 import { BIO, NAME } from "@/data/home"
 import { visiblePosts } from "@/lib/blog"
+import { url } from "@/lib/url"
 
 export async function GET({ site }: APIContext) {
   const posts = visiblePosts(await getCollection("blog"), false)
   return rss({
     title: NAME,
     description: BIO.tr,
-    site: site!,
+    site: new URL(url("/"), site),
     items: posts.map(({ id, data }) => ({
       title: data.title,
       description: data.description,
       pubDate: data.pubDate,
-      link: `/blog/${id}`,
+      link: url(`/blog/${id}`),
     })),
   })
 }

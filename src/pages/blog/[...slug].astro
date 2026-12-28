@@ -6,6 +6,7 @@ import Toc from "@/components/toc.astro"
 import Words from "@/components/words.astro"
 import Layout from "@/layouts/main.astro"
 import { formatDate, visiblePosts } from "@/lib/blog"
+import { url } from "@/lib/url"
 
 export async function getStaticPaths() {
   const posts = visiblePosts(await getCollection("blog"), import.meta.env.DEV)
@@ -70,7 +71,7 @@ const { Content, headings } = await render(post)
     </ul>
   )}
   <p class="mt-16 text-small">
-    <a href="/blog" class="link">
+    <a href={url("/blog")} class="link">
       <Words tr="Tüm yazılar" en="All writing" />
     </a>
   </p>

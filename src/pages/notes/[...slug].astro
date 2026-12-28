@@ -4,6 +4,7 @@ import { getCollection, render } from "astro:content"
 import Words from "@/components/words.astro"
 import Layout from "@/layouts/main.astro"
 import { formatDate, visiblePosts } from "@/lib/blog"
+import { url } from "@/lib/url"
 
 export async function getStaticPaths() {
   const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
@@ -47,7 +48,7 @@ const { Content } = await render(note)
     </div>
   </article>
   <p class="mt-16 text-small">
-    <a href="/notes" class="link">
+    <a href={url("/notes")} class="link">
       <Words tr="Tüm notlar" en="All notes" />
     </a>
   </p>

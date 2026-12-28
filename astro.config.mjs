@@ -7,7 +7,9 @@ import { defineConfig } from "astro/config"
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://yeit.dev",
+  // The deploy workflow sets both for wherever the site is served.
+  site: process.env.SITE || "https://yeit.dev",
+  base: process.env.BASE_PATH || "/",
   prefetch: { prefetchAll: true },
   markdown: { shikiConfig: { theme: "github-light" } },
   vite: {

@@ -167,7 +167,7 @@
   scale: 0 1;
 }
 
-[data-open] > .theme-head::after {
+[data-open]:has(iframe) > .theme-head::after {
   opacity: 1;
   scale: 0.9 1;
   transition:
@@ -175,7 +175,7 @@
     scale 6s cubic-bezier(0, 0.5, 0.2, 1) 300ms;
 }
 
-[data-live] > .theme-head::after {
+[data-live]:has(iframe) > .theme-head::after {
   opacity: 0;
   scale: 1 1;
   transition:
@@ -196,15 +196,17 @@
   color: var(--foreground);
   opacity: 0;
   transition:
-    opacity 200ms var(--ease-out),
-    translate 300ms var(--ease-out),
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
+    opacity 120ms var(--ease-out),
+    display 120ms allow-discrete,
+    overlay 120ms allow-discrete;
 }
 
 .theme-sheet[open] {
   display: flex;
   opacity: 1;
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 300ms var(--ease-out);
 
   @starting-style {
     opacity: 0;
@@ -286,7 +288,12 @@ html:has(.theme-sheet[open]) {
   }
 
   .theme-screen > a {
-    transition: opacity 200ms var(--ease-out);
+    transition: opacity 120ms var(--ease-out);
+  }
+
+  .theme[data-live] .theme-screen > a {
+    opacity: 0;
+    transition-duration: 200ms;
   }
 
   .theme-screen iframe {
@@ -305,10 +312,6 @@ html:has(.theme-sheet[open]) {
   */
   .theme[data-open] .theme-screen {
     overscroll-behavior: contain;
-  }
-
-  .theme[data-live] .theme-screen > a {
-    opacity: 0;
   }
 
   /* The row drawn small, and a frame around the part that is on screen. */

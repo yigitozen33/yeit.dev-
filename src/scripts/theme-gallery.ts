@@ -15,8 +15,8 @@ import { currentLang } from "./language"
 const SHOP = 1320
 /** Scrolling this far away from an open card closes it. */
 const LET_GO = 80
-/** How long the still or the sheet takes to fade (theme-gallery.css). */
-const FADE = 200
+/** How long a shop takes to fade away (theme-gallery.css). */
+const FADE = 120
 
 const root = document.querySelector<HTMLElement>("[data-themes]")
 
@@ -94,7 +94,12 @@ if (root) {
     place = `translateX(${x}px) scale(${zoom})`
     const moving = place !== last || zoom !== state.aim || state.drift[0] !== 0
     row.style.transform = moving ? `translateZ(0) ${place}` : place
-    if (!moving) return
+    if (!moving) {
+      // Only now: a shop that loads inside the zoom costs it frames.
+      if (open && !open.shop.isConnected)
+        open.host.lastElementChild!.append(open.shop)
+      return
+    }
     wake()
 
     row.style.setProperty("--unzoom", String(1 / zoom))
@@ -143,7 +148,6 @@ if (root) {
     const host = shape ? card : sheet
     let head = card.querySelector(".theme-head")!
     if (shape) {
-      card.querySelector(".theme-screen")!.append(shop)
       glide(index)
       wake()
     } else {
@@ -166,10 +170,16 @@ if (root) {
     delete host.dataset.open
     delete host.dataset.live
     links[index].inert = false
-    if (shape) state.aim = 1
     sheet.close()
-    setTimeout(() => shop.remove(), FADE)
     status.textContent = ""
+    // The still covers the shop before the row steps back: every frame of a
+    // zoom waits for a live shop to draw itself at the new size.
+    const wait = shop.isConnected ? FADE : 0
+    setTimeout(() => {
+      shop.remove()
+      if (shape && !open) state.aim = 1
+      wake()
+    }, wait)
   }
 
   /** Closed on purpose, not by scrolling away, so focus goes back too. */
@@ -178,7 +188,6 @@ if (root) {
     const link = links[open.index]
     close()
     link.focus({ preventScroll: true })
-    wake()
   }
 
   cards.forEach((card, index) => {

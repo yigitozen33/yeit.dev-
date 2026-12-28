@@ -17,14 +17,19 @@ const RETREAT = 1 / 6000
 
 export type Spring = [value: number, speed: number]
 
-/** Exact for any `dt`, so a 120Hz screen moves the same as a 60Hz one. */
+/**
+  Exact for any `dt`, so a 120Hz screen moves the same as a 60Hz one. It stops
+  once it is within `close`, which should be too little to see.
+*/
 export function spring(
   [value, speed]: Spring,
   target: number,
-  dt: number
+  dt: number,
+  close = 0.001
 ): Spring {
   const gap = value - target
-  if (Math.abs(gap) < 1e-4 && Math.abs(speed) < 1e-3) return [target, 0]
+  if (Math.abs(gap) < close && Math.abs(speed) < close * FAST)
+    return [target, 0]
   const slow = (speed + FAST * gap) / (FAST - SLOW)
   const a = slow * Math.exp(-SLOW * dt)
   const b = (gap - slow) * Math.exp(-FAST * dt)
@@ -85,7 +90,8 @@ export function step(
     drift: spring(
       [drift + change * (1 - zoom), drifting - change * speed],
       0,
-      dt
+      dt,
+      0.5
     ),
   }
 }

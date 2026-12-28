@@ -86,7 +86,8 @@ test("a card closed on purpose steps back, even if you scroll on at once", () =>
 test("opening the next card slides over without a jump, and then stops", () => {
   let row = scroll(settled(0, shape), still(0))
   let last = centre(row, 1)
-  for (let i = 0; i < 90; i++) {
+  // Half a second, because the shop only starts loading after it.
+  for (let i = 0; i < 32; i++) {
     row = step(row, 744, FRAME, shape, 1)
     // The page got there at once, the row's own share of the way is sprung.
     if (i > 0) assert.ok(Math.abs(centre(row, 1) - last) < 120)

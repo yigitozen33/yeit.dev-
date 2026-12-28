@@ -20,6 +20,30 @@ export interface Theme {
 
 export const themes: Theme[] = [
   {
+    name: "Sevgi",
+    sector: { tr: "eczane ve sağlık", en: "pharmacy and health" },
+    demo: "https://dev-sevgiikas.ikas.shop/",
+    store:
+      "https://themes.ikas.com/themes/dac26315-79ed-4742-ae89-8687184a3a62",
+    still: import("@/assets/themes/sevgi.avif"),
+  },
+  {
+    name: "İsmail",
+    sector: { tr: "outdoor giyim", en: "outdoor clothing" },
+    demo: "https://dev-ismailtheme.ikas.shop/",
+    store:
+      "https://themes.ikas.com/themes/03c075bc-6c92-4f4a-b291-c24819653a36",
+    still: import("@/assets/themes/ismail.avif"),
+  },
+  {
+    name: "Pirit",
+    sector: { tr: "çocuk giyim", en: "children's clothing" },
+    demo: "https://dev-pirit.ikas.shop/",
+    store:
+      "https://themes.ikas.com/themes/6e88a02a-5b08-441c-85d0-cb3774c31925",
+    still: import("@/assets/themes/pirit.avif"),
+  },
+  {
     name: "Yakut",
     sector: { tr: "gözlük ve saat", en: "eyewear and watches" },
     demo: "https://dev-yakut.ikas.shop/",

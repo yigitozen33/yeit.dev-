@@ -1,7 +1,7 @@
 /*
   The opening: the bolt in glass, up among the clouds. The scene is pinned
-  while the reader scrolls down through them, and the last cloud they sink
-  into is the paper the page is written on. The footer takes it from there.
+  while the reader scrolls down through them, and the last cloud to close over
+  it is the upper edge of the paper the page is written on.
 */
 .glass-hero {
   --bolt: min(58svh, 74vw);
@@ -10,6 +10,7 @@
   --low: #cbe7fd;
 
   position: relative;
+  overflow: clip;
 }
 
 .glass-scene {
@@ -32,7 +33,6 @@
 }
 
 .glass-front {
-  isolation: isolate;
   pointer-events: none;
 }
 
@@ -54,35 +54,35 @@
 }
 
 /*
-  Paper with a cloud's upper edge: the footer's roof, the other way up. The
-  scene ends in it, so no line shows where the page begins.
+  The page's paper, with a cloud for its upper edge: the footer's roof, the
+  other way up. It belongs to the page, not to the scene, so the first lines
+  always follow it at the same distance.
 */
-.glass-deck {
+.glass-paper {
   position: absolute;
   bottom: -1px;
   left: 50%;
-  z-index: 1;
   width: max(100%, 58rem);
   aspect-ratio: 1600 / 672;
   translate: -50% 0;
+  pointer-events: none;
 }
 
-.glass-deck::before,
-.glass-deck::after {
+.glass-paper::before,
+.glass-paper::after {
   position: absolute;
   inset: 0;
   background: var(--background);
   content: "";
 }
 
-.glass-deck::before {
+.glass-paper::before {
   mask: var(--roof) 0 0 / 100% 100% no-repeat;
   scale: 1 -1;
 }
 
-.glass-deck::after {
-  top: 99%;
-  height: 220vh;
+.glass-paper::after {
+  top: calc(100% - 1px);
 }
 
 .glass-stage {
@@ -140,11 +140,13 @@
   content: "";
 }
 
+/* The page's own first line, so it leaves with the header and not the scene. */
 .glass-line {
   position: absolute;
-  /* Its last line stays clear of a phone's toolbar. */
-  bottom: calc(100% - 100svh + clamp(1.5rem, 6svh, 3.5rem));
+  /* Clear of a phone's toolbar. */
+  top: calc(100svh - clamp(1.5rem, 6svh, 3.5rem));
   left: max(clamp(1.5rem, 3vw, 2.5rem), calc(50% - 37.5rem + 2.5rem));
+  translate: 0 -100%;
   font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -152,14 +154,14 @@
 
 /*
   Scrolling. The scene stands still for --pin while everything in it moves,
-  each layer at its own speed; the page follows straight on, over the end of
-  it. Without scroll timelines, or with less motion asked for, the opening is
-  the picture above and nothing else.
+  each layer at its own speed, and the paper comes up over it with the page.
+  Without scroll timelines, or with less motion asked for, the opening is the
+  picture above and nothing else.
 */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .glass-hero {
-      --pin: 175svh;
+      --pin: 210svh;
 
       height: calc(var(--pin) + 100lvh);
       margin-bottom: -100lvh;
@@ -172,35 +174,35 @@
       height: 100lvh;
     }
 
-    .glass-scene [style],
-    .glass-veil,
-    .glass-stage,
-    .glass-line {
+    .glass-paper {
+      bottom: 100lvh;
+    }
+
+    .glass-paper::after {
+      height: 101lvh;
+    }
+
+    .glass-scene img[style],
+    .glass-stage {
       animation: glass-pass linear both;
-      animation-timeline: --glass;
-      animation-range: contain;
-    }
-
-    .glass-veil {
-      animation-name: glass-clear;
-    }
-
-    .glass-deck {
-      --speed: 0.95;
-
-      top: 80%;
-      bottom: auto;
-      z-index: auto;
     }
 
     .glass-stage {
       --speed: 0.06;
     }
 
-    .glass-line {
-      --speed: 1;
+    .glass-veil {
+      animation: glass-clear linear both;
+    }
 
-      animation-name: glass-pass, glass-leave;
+    .glass-line {
+      animation: glass-leave linear both;
+    }
+
+    /* Apart from the above: folded into one shorthand, Chrome drops it all. */
+    .glass-hero :is(img[style], .glass-stage, .glass-veil, .glass-line) {
+      animation-timeline: --glass;
+      animation-range: contain;
     }
   }
 }
@@ -223,7 +225,7 @@
 }
 
 @keyframes glass-leave {
-  16%,
+  12%,
   to {
     opacity: 0;
   }

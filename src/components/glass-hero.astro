@@ -60,7 +60,6 @@ const front = [
     </div>
 
     <div class="glass-front" aria-hidden="true">
-      <div class="glass-deck" style={`--roof: url(${roof.src})`}></div>
       {front.map(({ cloud, x, y, width, speed }) => (
         <img
           src={cloud.src}
@@ -71,11 +70,18 @@ const front = [
         />
       ))}
     </div>
-
-    <p class="glass-line" data-in>
-      <slot />
-    </p>
   </div>
+
+  <div
+    class="glass-paper"
+    style={`--roof: url(${roof.src})`}
+    aria-hidden="true"
+  ></div>
+  <p class="glass-line">
+    <span class="block" data-in>
+      <slot />
+    </span>
+  </p>
 </div>
 
 <script>

@@ -18,9 +18,9 @@ const PITCH = 0.15
 const THROW = 14
 const NUDGE = 5
 
-/** From end to end of the pinned scene it turns once, and is seen from below. */
-const TURN = Math.PI * 2
-const SINK = -0.5
+/** Through the pinned scene it turns to its other side, seen from below. */
+const TURN = 1.7
+const SINK = -0.7
 /** The scroll is followed a little late, in seconds, as if through thick air. */
 const LAG = 0.12
 
@@ -267,9 +267,8 @@ export async function stage(
     draw()
   }
 
-  // Out of sight it stops, and pinned that is once the cloud has closed over
-  // it, with 1.4 windows of the opening still to go. In a hidden tab the
-  // browser stops it by itself.
+  // Out of sight it stops, and pinned that is once the paper has closed over
+  // it. In a hidden tab the browser stops it by itself.
   const pinned = hero.offsetHeight > scene.offsetHeight
   const sight = new IntersectionObserver(
     (entries) => {
@@ -278,7 +277,7 @@ export async function stage(
       last = performance.now()
       request = requestAnimationFrame(step)
     },
-    { rootMargin: pinned ? "-140% 0px 200% 0px" : "0px" }
+    { rootMargin: pinned ? "-115% 0px 200% 0px" : "0px" }
   )
   sight.observe(hero)
   signal.addEventListener("abort", () => {

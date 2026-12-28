@@ -26,8 +26,8 @@ const home = !title
       }
     </style>
     <meta name="viewport" content="width=device-width" />
-    {/* Home opens in the sky (--sky), every other page on paper. */}
-    <meta name="theme-color" content={home ? "#8fccf8" : "#fafbfc"} />
+    {/* Home opens high in the sky (glass-hero.css), every other page on paper. */}
+    <meta name="theme-color" content={home ? "#78b9f7" : "#fafbfc"} />
     <title>{title ? `${title} | ${NAME}` : NAME}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
@@ -72,7 +72,8 @@ const home = !title
       <SiteHead home={home} />
       <slot name="intro" />
     </div>
-    <main class="grow">
+    {/* Positioned, so that at home it rises over the end of the intro. */}
+    <main class="relative grow">
       <div class="mx-auto max-w-[640px] px-6 pt-16">
         <slot />
       </div>

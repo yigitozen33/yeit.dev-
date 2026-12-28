@@ -5,7 +5,6 @@
 */
 
 const hero = document.querySelector<HTMLElement>("[data-glass]")!
-const narrow = matchMedia("(max-width: 639px)")
 const calm = matchMedia("(prefers-reduced-motion: reduce)")
 
 /** WebGPU, else WebGL 2. Imitations of either on the CPU don't count. */
@@ -31,7 +30,7 @@ function watch() {
       const kind = await api()
       if (!kind || current.signal.aborted) return
       const { stage } = await import("./stage")
-      await stage(hero, kind, narrow.matches, calm.matches, current)
+      await stage(hero, kind, calm.matches, current)
     } catch {
       current.abort() // The still stays.
     }
@@ -43,5 +42,4 @@ function watch() {
 // Fires after the first load, and again when "back" brings the page back.
 addEventListener("pageshow", watch)
 addEventListener("pagehide", () => life.abort())
-narrow.addEventListener("change", watch)
 calm.addEventListener("change", watch)

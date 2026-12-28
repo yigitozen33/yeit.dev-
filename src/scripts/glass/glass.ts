@@ -68,7 +68,7 @@ import {
   vec4,
 } from "three/tsl"
 
-import { type lockup, STRIDE } from "./outline"
+import { type bolt, STRIDE } from "./outline"
 
 type Vec2 = Node<"vec2">
 type Vec3 = Node<"vec3">
@@ -81,6 +81,10 @@ const CAMERA = 8 // Far off, so the letters keep their shape.
 /** Red, green and blue bend by different amounts: that is the rainbow. */
 const BEND = [1.45, 1.5, 1.55]
 
+/** The page's --sky and roughly its paper, in linear light. */
+const SKY = vec3(0.275, 0.604, 0.939)
+const PAPER = vec3(0.95, 0.97, 0.99)
+
 const LAMP = new Vector3(-0.6, 0.34, 0.725)
 const RIM = new Vector3(0.85, 0.35, -0.4).normalize()
 
@@ -91,7 +95,7 @@ const TEXELS = 256
 /** Draws the map: direction out of the letter in yz, distance to it in x. */
 async function measure(
   renderer: Renderer,
-  { pieces, half }: ReturnType<typeof lockup>
+  { pieces, half }: ReturnType<typeof bolt>
 ) {
   const count = pieces.length / STRIDE
   const data = new DataTexture(pieces, count * 2, 1, RGBAFormat, FloatType)
@@ -147,7 +151,7 @@ async function measure(
 
 export async function createGlass(
   api: "webgpu" | "webgl",
-  logo: ReturnType<typeof lockup>,
+  logo: ReturnType<typeof bolt>,
   /** How much of the canvas's width the logo takes. */
   share: number
 ) {
@@ -170,11 +174,13 @@ export async function createGlass(
   const size = uniform(new Vector2(1, 1))
   const lamp = uniform(LAMP.clone())
   const samples = uniform(2, "int")
+  /** From 0 to 1: how far the sky has cleared into the page's paper. */
+  const cleared = uniform(0)
   const focal = size.x.mul((share / 2 / logo.half[0]) * CAMERA)
 
   const page = document.createElement("canvas").getContext("2d")!
   page.canvas.width = 512
-  page.canvas.height = 256
+  page.canvas.height = 512
   const behind: Texture = new CanvasTexture(page.canvas)
   behind.colorSpace = SRGBColorSpace
   behind.generateMipmaps = false
@@ -221,13 +227,12 @@ export async function createGlass(
   /** The light that comes from a direction. */
   const world = Fn(
     ([d]: [Vec3]) => {
-      const sky = vec3(0.275, 0.604, 0.939) // --sky, in linear light
       const zenith = vec3(0.02, 0.13, 0.5)
-      const paper = vec3(0.95, 0.97, 0.99)
+      const above = smoothstep(0.05, 0.85, abs(d.x).mul(0.55).add(d.y))
       const around = mix(
-        mix(sky, zenith, smoothstep(0.05, 0.85, abs(d.x).mul(0.55).add(d.y))),
-        paper,
-        smoothstep(-0.1, -0.7, d.y)
+        mix(SKY, zenith, above),
+        PAPER,
+        max(smoothstep(-0.1, -0.7, d.y), cleared.mul(0.85))
       )
       // Where the page is still in sight, it is the page that shows.
       const at = d.xy
@@ -376,8 +381,8 @@ export async function createGlass(
           })
           p.subAssign(met.xyz.mul(0.002))
         })
-        // What is still inside by then comes out as plain blue.
-        through.addAssign(vec3(0.275, 0.604, 0.939).mul(dimmed()).mul(left))
+        // What is still inside by then comes out as plain sky.
+        through.addAssign(mix(SKY, PAPER, cleared).mul(dimmed()).mul(left))
 
         // A little milk in the glass: white at the top, clear further down.
         const facing = turn.mul(n).toVar()
@@ -450,7 +455,8 @@ export async function createGlass(
       return samples.value * x * y
     },
     /** `x` and `y` move the lamp, from -1 to 1. */
-    draw(yaw: number, pitch: number, x: number, y: number) {
+    draw(yaw: number, pitch: number, x: number, y: number, clear: number) {
+      cleared.value = clear
       const [cy, sy, cp, sp] = [
         Math.cos(yaw),
         Math.sin(yaw),

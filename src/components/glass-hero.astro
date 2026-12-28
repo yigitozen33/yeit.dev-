@@ -3,41 +3,78 @@ import "@/styles/glass-hero.css"
 
 import nearLeft from "@/assets/clouds/near-left.avif"
 import nearRight from "@/assets/clouds/near-right.avif"
-import row from "@/assets/glass/row.avif"
-import stack from "@/assets/glass/stack.avif"
+import small from "@/assets/clouds/roof-light.avif"
+import roof from "@/assets/clouds/roof.avif"
+import bolt from "@/assets/glass/bolt.avif"
 import Words from "@/components/words.astro"
+
+/*
+  The clouds, far to near. Places and widths are in heights of the bolt, from
+  its middle; `speed` is how many windows one rises while the reader scrolls
+  through one, and that alone is what makes it near or far.
+*/
+const behind = [
+  { cloud: small, x: 0.1, y: 0.28, width: 3.6, speed: 0.12 },
+  { cloud: nearRight, x: 0.95, y: 0.12, width: 2.3, speed: 0.3 },
+  { cloud: nearLeft, x: -0.75, y: 0.42, width: 2.5, speed: 0.4 },
+]
+const front = [
+  { cloud: nearRight, x: -0.42, y: 0.62, width: 1.9, speed: 0.85 },
+  { cloud: nearLeft, x: 0.62, y: 0.72, width: 1.7, speed: 1 },
+  { cloud: nearLeft, x: -1.15, y: 2.1, width: 4.2, speed: 1.9 },
+  { cloud: nearRight, x: 1.2, y: 2.9, width: 4.6, speed: 2.1 },
+]
 ---
 
 <div class="glass-hero" data-glass>
-  <div class="glass-sky" aria-hidden="true"></div>
-  <div class="glass-clouds" aria-hidden="true">
-    {[nearLeft, nearRight].map((cloud) => (
-      <img src={cloud.src} width={cloud.width} height={cloud.height} alt="" />
-    ))}
-  </div>
+  <div class="glass-scene">
+    <div class="glass-behind" aria-hidden="true">
+      {behind.map(({ cloud, x, y, width, speed }) => (
+        <img
+          src={cloud.src}
+          width={cloud.width}
+          height={cloud.height}
+          alt=""
+          style={`--x: ${x}; --y: ${y}; --width: ${width}; --speed: ${speed}`}
+        />
+      ))}
+      <div class="glass-veil"></div>
+    </div>
 
-  <div class="glass-stage">
-    {/* What everyone sees first, and what stays where the glass can't run. */}
-    <picture data-in>
-      <source
-        media="(max-width: 639px)"
-        srcset={stack.src}
-        width={stack.width}
-        height={stack.height}
-      />
-      <img
-        src={row.src}
-        width={row.width}
-        height={row.height}
-        alt="ikas"
-        fetchpriority="high"
-      />
-    </picture>
-    <button type="button" hidden>
-      <span class="sr-only">
-        <Words tr="Logoyu çevir" en="Turn the logo" />
-      </span>
-    </button>
+    <div class="glass-stage">
+      {/* What everyone sees first, and what stays where the glass can't run. */}
+      <picture data-in>
+        <img
+          src={bolt.src}
+          width={bolt.width}
+          height={bolt.height}
+          alt="ikas"
+          fetchpriority="high"
+        />
+      </picture>
+      <button type="button" hidden>
+        <span class="sr-only">
+          <Words tr="Logoyu çevir" en="Turn the logo" />
+        </span>
+      </button>
+    </div>
+
+    <div class="glass-front" aria-hidden="true">
+      <div class="glass-deck" style={`--roof: url(${roof.src})`}></div>
+      {front.map(({ cloud, x, y, width, speed }) => (
+        <img
+          src={cloud.src}
+          width={cloud.width}
+          height={cloud.height}
+          alt=""
+          style={`--x: ${x}; --y: ${y}; --width: ${width}; --speed: ${speed}`}
+        />
+      ))}
+    </div>
+
+    <p class="glass-line" data-in>
+      <slot />
+    </p>
   </div>
 </div>
 

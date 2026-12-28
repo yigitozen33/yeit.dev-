@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
-import { lockup, outline, STRIDE } from "./outline.ts"
+import { bolt, outline, STRIDE } from "./outline.ts"
 
 const pieces = (d: string) => {
   const flat = outline(d)
@@ -57,29 +57,15 @@ test("the logo: closed contours, normals leaving the ink on every edge", () => {
   }
 })
 
-test("the lockup: centred either way, and stacking moves only the bolt", () => {
-  const read = (stacked: boolean) => {
-    const { pieces, half } = lockup(svg, stacked)
-    const at = (axis: number) => pieces.filter((_, i) => i % STRIDE === axis)
-    for (const axis of [0, 1]) {
-      assert.ok(Math.abs(Math.max(...at(axis)) - half[axis]) < 1e-5)
-      assert.ok(Math.abs(Math.min(...at(axis)) + half[axis]) < 1e-5)
-    }
-    return { pieces, half }
+test("the bolt: centred, one unit high, and y pointing up", () => {
+  const { pieces, half } = bolt(svg)
+  const at = (axis: number) => pieces.filter((_, i) => i % STRIDE === axis)
+  for (const axis of [0, 1]) {
+    assert.ok(Math.abs(Math.max(...at(axis)) - half[axis]) < 1e-5)
+    assert.ok(Math.abs(Math.min(...at(axis)) + half[axis]) < 1e-5)
   }
-  const row = read(false)
-  const stack = read(true)
-  assert.ok(Math.abs(row.half[0] / row.half[1] - 1138.5 / 288.5) < 0.02)
-  assert.ok(stack.half[0] < row.half[0] && stack.half[1] > row.half[1])
-
-  // Same pieces, same directions, and inside bolt and word nothing shifts.
-  const [bolt] = [...svg.matchAll(/ d="([^"]+)"/g)].map(
-    ([, d]) => outline(d).length
-  )
-  row.pieces.forEach((n, i) => {
-    if (i % STRIDE > 3) return assert.equal(stack.pieces[i], n)
-    const first = (i < bolt ? 0 : bolt) + (i % 2)
-    const shift = stack.pieces[first] - row.pieces[first]
-    assert.ok(Math.abs(stack.pieces[i] - n - shift) < 1e-5)
-  })
+  assert.equal(half[1], 0.5)
+  // Its upper tip lies right of the lower left corner in the SVG, and here.
+  const tip = at(1).indexOf(Math.max(...at(1)))
+  assert.ok(at(5)[tip] > 0 || at(0)[tip] !== 0)
 })

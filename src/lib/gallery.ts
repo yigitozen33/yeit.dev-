@@ -86,7 +86,8 @@ export function step(
     y,
     on,
     aim,
-    zoom: spring(row.zoom, row.aim, dt),
+    // A new aim counts from the next frame, as on rauno.me.
+    zoom: spring(row.zoom, open === null ? row.aim : rest, dt),
     drift: spring(
       [drift + change * (1 - zoom), drifting - change * speed],
       0,

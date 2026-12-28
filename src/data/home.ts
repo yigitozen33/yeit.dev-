@@ -14,12 +14,28 @@ export interface Line {
   when?: string
 }
 
+export interface Place {
+  name: string
+  /** The Turkish ending of the name, as in "GitHub’da". */
+  suffix: string
+  href: string
+}
+
 export const NAME = "Yiğit Özen"
 
 export const BIO: Words = {
   tr: "ikas’ta frontend developer.",
   en: "Frontend developer at ikas.",
 }
+
+/*
+  The header's sentence, "Find me on X or GitHub". A place with no address is
+  left out, so filling in X's is all it takes to add it.
+*/
+export const places: Place[] = [
+  { name: "X", suffix: "’te", href: "" },
+  { name: "GitHub", suffix: "’da", href: "https://github.com/yigitozen33" },
+]
 
 export const work: Line[] = [
   {

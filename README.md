@@ -7,7 +7,7 @@ pnpm install
 pnpm dev
 ```
 
-- Ana sayfadaki isim, tanıtım, iş ve proje satırları: `src/data/home.ts`
+- Ana sayfadaki isim, tanıtım, iş ve proje satırları, başlıktaki X ve GitHub adresleri: `src/data/home.ts`
 - Yazılar: `src/content/blog/*.mdx`, notlar: `src/content/notes/*.mdx`. Dosya adı adres olur.
 - Frontmatter şeması: `src/content.config.ts`. Eksik ya da yanlış alan build'i durdurur.
 - `draft: true` olanlar yalnızca `pnpm dev` ile görünür. İngilizce yazıya `lang: en` eklenir.

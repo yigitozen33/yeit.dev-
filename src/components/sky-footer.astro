@@ -2,10 +2,10 @@
 import { Image } from "astro:assets"
 import { getCollection } from "astro:content"
 
-import nearLeft from "@/assets/clouds/near-left.avif"
-import nearRight from "@/assets/clouds/near-right.avif"
 import roofLight from "@/assets/clouds/roof-light.avif"
 import roof from "@/assets/clouds/roof.avif"
+import bank from "@/assets/glass/bank.avif"
+import heap from "@/assets/glass/heap.avif"
 import mountain from "@/assets/mountain.webp"
 import Words from "@/components/words.astro"
 import { NAME } from "@/data/home"
@@ -30,8 +30,8 @@ const image = { alt: "", loading: "lazy", decoding: "async" } as const
       sizes="max(100vw, 63rem)"
     />
     {[
-      { cloud: nearLeft, side: "sky-near-left" },
-      { cloud: nearRight, side: "sky-near-right" },
+      { cloud: heap, side: "sky-near-left" },
+      { cloud: bank, side: "sky-near-right" },
     ].map(({ cloud, side }) => (
       <img
         class:list={["sky-near", side]}

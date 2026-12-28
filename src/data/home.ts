@@ -35,8 +35,8 @@ export const BIO: Words = {
 
 /** Under the clock. "ikas" is set as a link, with the bolt before it. */
 export const ABOUT: Words = {
-  tr: "Frontend developer’ım. ikas’ta mağazalar için tema yapıyorum.",
-  en: "I’m a frontend developer. I build storefront themes at ikas.",
+  tr: "Frontend developer’ım. ikas’ta tema yapıyorum, bir de insanın iki kere kaydırdığı sayfalar.",
+  en: "I’m a frontend developer. At ikas I build storefront themes, and the kind of pages you scroll twice.",
 }
 
 /*

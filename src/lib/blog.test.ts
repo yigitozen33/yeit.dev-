@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { formatDate, visiblePosts } from "./blog.ts"
+import { formatDate, formatMonth, visiblePosts } from "./blog.ts"
 
 const post = (id: string, date: string, draft = false) => ({
   id,
@@ -29,5 +29,8 @@ test("keeps drafts when asked", () => {
 })
 
 test("formats the frontmatter day, whatever the machine's time zone", () => {
-  assert.equal(formatDate(new Date("2026-12-28")), "28 Aralık 2026")
+  const date = new Date("2026-12-01")
+  assert.equal(formatDate(date, "tr"), "1 Aralık 2026")
+  assert.equal(formatDate(date, "en"), "December 1, 2026")
+  assert.equal(formatMonth(date, "tr"), "Ara 2026")
 })

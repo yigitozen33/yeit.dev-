@@ -19,7 +19,7 @@
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
     "@astrojs/react": "^7",
-    "@fontsource-variable/geist": "^6.0.1",
+    "@astrojs/rss": "^4.0.20",
     "@tailwindcss/vite": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -37,7 +37,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9",
     "@eslint/js": "^10",
-    "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^22.20.8",
     "eslint": "^10",
     "eslint-plugin-react-hooks": "^7.1.1",

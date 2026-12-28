@@ -1,33 +1,21 @@
 ---
 import { getCollection } from "astro:content"
 
+import Row from "@/components/row.astro"
+import Words from "@/components/words.astro"
 import Layout from "@/layouts/main.astro"
-import { formatDate, visiblePosts } from "@/lib/blog"
+import { visiblePosts } from "@/lib/blog"
 
 const posts = visiblePosts(await getCollection("blog"), import.meta.env.DEV)
 ---
 
-<Layout title="Blog" description="yeit.dev yazıları">
-  <main class="mx-auto max-w-2xl px-6 py-16">
-    <h1 class="text-2xl font-medium">Blog</h1>
-    <ul class="mt-8 flex flex-col gap-6">
-      {posts.map(({ id, data }) => (
-        <li>
-          <a href={`/blog/${id}`} class="group flex flex-col gap-1">
-            <span class="font-medium group-hover:underline">
-              {data.title}
-              {data.draft && " (taslak)"}
-            </span>
-            <span class="text-muted-foreground">{data.description}</span>
-            <time
-              class="text-sm text-muted-foreground"
-              datetime={data.pubDate.toISOString()}
-            >
-              {formatDate(data.pubDate)}
-            </time>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </main>
+<Layout title="Yazılar">
+  <h1 class="mb-16 text-title">
+    <Words tr="Yazılar" en="Writing" />
+  </h1>
+  <ul class="lines">
+    {posts.map(({ id, data }) => (
+      <Row name={data.title} href={`/blog/${id}`} date={data.pubDate} />
+    ))}
+  </ul>
 </Layout>

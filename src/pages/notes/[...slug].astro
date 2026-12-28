@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from "astro:content"
+
+import Words from "@/components/words.astro"
+import Layout from "@/layouts/main.astro"
+import { formatDate, visiblePosts } from "@/lib/blog"
+
+export async function getStaticPaths() {
+  const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }))
+}
+
+const { note } = Astro.props
+const { title, pubDate, author, source, lang } = note.data
+const { Content } = await render(note)
+---
+
+<Layout title={title}>
+  <article>
+    <header class="mb-12">
+      <h1 class="w-fit" lang={lang} data-heading>
+        {title}
+      </h1>
+      <p class="mt-1 text-muted-foreground">
+        {author && (
+          <>
+            {source ? (
+              <a href={source} class="link underline underline-offset-3">
+                {author}
+              </a>
+            ) : (
+              author
+            )}
+            <span class="mx-2">·</span>
+          </>
+        )}
+        <time datetime={pubDate.toISOString()}>
+          <Words
+            tr={formatDate(pubDate, "tr")}
+            en={formatDate(pubDate, "en")}
+          />
+        </time>
+      </p>
+    </header>
+    <div class="prose" lang={lang}>
+      <Content />
+    </div>
+  </article>
+  <p class="mt-16 text-small">
+    <a href="/notes" class="link">
+      <Words tr="Tüm notlar" en="All notes" />
+    </a>
+  </p>
+</Layout>

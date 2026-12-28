@@ -1,0 +1,52 @@
+---
+import { getCollection } from "astro:content"
+
+import nearLeft from "@/assets/clouds/near-left.avif"
+import nearRight from "@/assets/clouds/near-right.avif"
+import far from "@/assets/clouds/sky.avif"
+import Words from "@/components/words.astro"
+import { NAME } from "@/data/home"
+import { visiblePosts } from "@/lib/blog"
+
+const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
+
+const image = { alt: "", loading: "lazy", decoding: "async" } as const
+---
+
+<footer class="sky">
+  <div class="sky-far" aria-hidden="true">
+    <img src={far.src} width={far.width} height={far.height} {...image} />
+  </div>
+  {[
+    { cloud: nearLeft, side: "sky-near-left" },
+    { cloud: nearRight, side: "sky-near-right" },
+  ].map(({ cloud, side }) => (
+    <img
+      class:list={["sky-near", side]}
+      src={cloud.src}
+      width={cloud.width}
+      height={cloud.height}
+      aria-hidden="true"
+      {...image}
+    />
+  ))}
+
+  <div class="mx-auto flex w-full max-w-[640px] flex-wrap justify-between gap-x-6 gap-y-1 px-6 pb-10 text-small">
+    <a href="/" class="hover:underline">
+      {NAME}
+    </a>
+    <nav class="flex gap-5">
+      <a href="/blog" class="hover:underline">
+        <Words tr="Yazılar" en="Writing" />
+      </a>
+      {notes.length > 0 && (
+        <a href="/notes" class="hover:underline">
+          <Words tr="Notlar" en="Notes" />
+        </a>
+      )}
+      <a href="/rss.xml" class="hover:underline">
+        RSS
+      </a>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,14 @@
+---
+import type { Words } from "@/data/home"
+
+type Props = Words
+
+const { tr, en } = Astro.props
+---
+
+<span data-t="tr" lang="tr">
+  {tr}
+</span>
+<span data-t="en" lang="en">
+  {en}
+</span>

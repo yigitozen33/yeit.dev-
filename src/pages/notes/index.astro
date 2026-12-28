@@ -1,0 +1,21 @@
+---
+import { getCollection } from "astro:content"
+
+import Row from "@/components/row.astro"
+import Words from "@/components/words.astro"
+import Layout from "@/layouts/main.astro"
+import { visiblePosts } from "@/lib/blog"
+
+const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
+---
+
+<Layout title="Notlar">
+  <h1 class="mb-16 text-title">
+    <Words tr="Notlar" en="Notes" />
+  </h1>
+  <ul class="lines">
+    {notes.map(({ id, data }) => (
+      <Row name={data.title} href={`/notes/${id}`} date={data.pubDate} />
+    ))}
+  </ul>
+</Layout>

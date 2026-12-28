@@ -1,0 +1,98 @@
+/*
+  The footer: the page ends in the sky. The paper turns blue through a mask,
+  and two near clouds sit across that edge, so no line shows where it starts.
+*/
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(30rem, 58vw, 52rem);
+  margin-top: 2rem;
+}
+
+.sky-far {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--sky);
+  /* Eased by hand: a straight fade leaves a visible band where it begins. */
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.06) 12%,
+    rgb(0 0 0 / 0.26) 26%,
+    rgb(0 0 0 / 0.6) 42%,
+    rgb(0 0 0 / 0.88) 58%,
+    #000 72%
+  );
+}
+
+.sky-far img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.sky-near {
+  position: absolute;
+  z-index: -1;
+  top: 2%;
+  width: max(38rem, 62vw);
+  max-width: none;
+  height: auto;
+}
+
+.sky-near-left {
+  left: -22%;
+}
+
+.sky-near-right {
+  top: 14%;
+  right: -24%;
+}
+
+@media (max-width: 639px) {
+  .sky-near-left {
+    left: -75%;
+  }
+
+  .sky-near-right {
+    right: -85%;
+  }
+}
+
+/* Arriving at the footer, the near clouds rise past the far ones. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sky {
+      view-timeline: --sky;
+    }
+
+    .sky-far img,
+    .sky-near {
+      animation: rise linear both;
+      animation-timeline: --sky;
+      animation-range: entry 0% entry 100%;
+    }
+
+    .sky-far img {
+      --from: -4rem;
+    }
+
+    .sky-near-left {
+      --from: 9rem;
+    }
+
+    .sky-near-right {
+      --from: 14rem;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 var(--from);
+  }
+}

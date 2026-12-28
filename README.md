@@ -7,8 +7,12 @@ pnpm install
 pnpm dev
 ```
 
-- Yazılar: `src/content/blog/*.mdx`. Dosya adı adres olur.
+- Ana sayfadaki isim, tanıtım, iş ve proje satırları: `src/data/home.ts`
+- Yazılar: `src/content/blog/*.mdx`, notlar: `src/content/notes/*.mdx`. Dosya adı adres olur.
 - Frontmatter şeması: `src/content.config.ts`. Eksik ya da yanlış alan build'i durdurur.
-- `draft: true` olan yazılar yalnızca `pnpm dev` ile görünür.
+- `draft: true` olanlar yalnızca `pnpm dev` ile görünür. İngilizce yazıya `lang: en` eklenir.
+- Renkler ve yazı boyutları: `src/styles/global.css`. Bulutlu footer: `src/styles/sky.css`
 - Yeni shadcn bileşeni: `pnpm dlx shadcn@latest add dialog`
 - Kontroller: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
+
+Tasarım ve etkileşimler Onurhan Demir'in [my-website](https://github.com/onurhan1337/my-website) reposundan uyarlandı. Yazı tipi Inter (`public/fonts/OFL-inter.txt`).

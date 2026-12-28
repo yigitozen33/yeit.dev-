@@ -1,0 +1,56 @@
+---
+import type { MarkdownHeading } from "astro"
+
+import Words from "@/components/words.astro"
+
+interface Props {
+  headings: MarkdownHeading[]
+}
+
+const headings = Astro.props.headings.filter(({ depth }) => depth === 2)
+---
+
+{headings.length > 1 && (
+  <nav class="toc" data-toc>
+    <div>
+      <p>
+        <Words tr="Bu sayfada" en="On this page" />
+      </p>
+      <ol>
+        {headings.map(({ slug, text }) => (
+          <li>
+            <a href={`#${slug}`}>{text}</a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </nav>
+)}
+
+<script>
+  // Marks the section being read: the last heading past the upper third.
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a"),
+  ]
+  const headings = links.map((link) =>
+    document.getElementById(decodeURIComponent(link.hash.slice(1)))
+  )
+
+  const update = () => {
+    const line = innerHeight / 3
+    const past = headings.findLastIndex(
+      (heading) => heading && heading.getBoundingClientRect().top <= line
+    )
+    links.forEach((link, index) => {
+      if (index === Math.max(past, 0))
+        link.setAttribute("aria-current", "location")
+      else link.removeAttribute("aria-current")
+    })
+  }
+
+  if (links.length) {
+    update()
+    addEventListener("scroll", update, { passive: true })
+    addEventListener("resize", update)
+  }
+</script>

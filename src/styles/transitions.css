@@ -1,0 +1,75 @@
+/*
+  Page changes, done by the browser without a router. The old page leaves
+  fast and the new one arrives a beat later; the header holds still, and a
+  clicked title travels into the heading it opens (scripts/travel.ts).
+*/
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition {
+  background: var(--background);
+  pointer-events: none;
+}
+
+::view-transition-old(*) {
+  animation: vt-out 120ms var(--ease-out) both;
+}
+
+::view-transition-new(*) {
+  animation: vt-in 220ms var(--ease-out) 60ms both;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(site-header):not(:only-child) {
+  display: none;
+}
+
+::view-transition-new(site-header):not(:only-child) {
+  animation: none;
+}
+
+/*
+  The box travels; the two texts keep their own sizes and hand over, so a
+  16px line is never stretched into a 28px heading.
+*/
+::view-transition-group(title) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(title),
+::view-transition-new(title) {
+  inline-size: auto;
+  block-size: auto;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(title):not(:only-child) {
+  animation: vt-out 180ms var(--ease-out) both;
+}
+
+::view-transition-new(title):not(:only-child) {
+  animation: vt-in 200ms var(--ease-out) 120ms both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(title) {
+    animation-duration: 0s;
+  }
+}

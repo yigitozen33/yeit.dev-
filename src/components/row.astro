@@ -1,0 +1,44 @@
+---
+import Words from "@/components/words.astro"
+import type { Line } from "@/data/home"
+import { formatMonth } from "@/lib/blog"
+
+interface Props extends Line {
+  date?: Date
+}
+
+const { name, note, href, when, date } = Astro.props
+const external = href.startsWith("http")
+---
+
+<li>
+  <div class="row">
+    <a
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+    >
+      <span class="name">
+        {typeof name === "string" ? name : <Words {...name} />}
+      </span>
+      {note && (
+        <>
+          <span class="comma">, </span>
+          <span class="note">
+            <Words {...note} />
+          </span>
+        </>
+      )}
+    </a>
+    {when && <span class="when">{when}</span>}
+    {date && (
+      <time
+        class="when"
+        datetime={date.toISOString()}
+        data-published={date.toISOString()}
+      >
+        <Words tr={formatMonth(date, "tr")} en={formatMonth(date, "en")} />
+      </time>
+    )}
+  </div>
+</li>

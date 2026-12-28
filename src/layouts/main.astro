@@ -1,12 +1,16 @@
 ---
 import "@/styles/global.css"
 
+import SkyFooter from "@/components/sky-footer.astro"
+import { BIO, NAME } from "@/data/home"
+
 interface Props {
   title?: string
   description?: string
 }
 
-const { title, description } = Astro.props
+const { title, description = BIO.tr } = Astro.props
+const home = Astro.url.pathname === "/"
 ---
 
 <!doctype html>
@@ -14,11 +18,61 @@ const { title, description } = Astro.props
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#fafbfc" />
+    <title>{title ? `${title} | ${NAME}` : NAME}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title ? `${title} | yeit.dev` : "yeit.dev"}</title>
-    {description && <meta name="description" content={description} />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={NAME}
+      href="/rss.xml"
+    />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin.2870bcb8.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      // Runs before paint: applies the saved language, and counts one visit per session.
+      try {
+        const root = document.documentElement
+        if (localStorage.getItem("lang") === "en")
+          root.lang = root.dataset.lang = "en"
+        if (sessionStorage.getItem("session")) root.dataset.seen = ""
+        else {
+          localStorage.setItem("visits", +localStorage.getItem("visits") + 1)
+          sessionStorage.setItem(
+            "previousVisit",
+            localStorage.getItem("lastVisit") || ""
+          )
+          localStorage.setItem("lastVisit", Date.now())
+          sessionStorage.setItem("session", "1")
+        }
+      } catch {
+        // Storage is blocked: Turkish, first visit.
+      }
+    </script>
   </head>
-  <body>
-    <slot />
+  <body class="flex min-h-svh flex-col">
+    <div class="mx-auto w-full max-w-[640px] grow px-6 pt-10 sm:pt-14">
+      {!home && (
+        <header class="site-header mb-20 text-small sm:mb-24">
+          <a href="/" class="link">
+            {NAME}
+          </a>
+        </header>
+      )}
+      <main>
+        <slot />
+      </main>
+    </div>
+    <SkyFooter />
+    <script>
+      import "@/scripts/travel"
+    </script>
   </body>
 </html>

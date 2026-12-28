@@ -1,13 +1,134 @@
 ---
-import { buttonVariants } from "@/components/ui/button"
+import { getCollection } from "astro:content"
+
+import Row from "@/components/row.astro"
+import Words from "@/components/words.astro"
+import { BIO, elsewhere, NAME, software, work } from "@/data/home"
 import Layout from "@/layouts/main.astro"
+import { visiblePosts } from "@/lib/blog"
+
+const posts = visiblePosts(await getCollection("blog"), import.meta.env.DEV)
+const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
+
+const sections = [
+  { tr: "İş", en: "Work", lines: work },
+  { tr: "Yazılım", en: "Software", lines: software },
+  {
+    tr: "Yazılar",
+    en: "Writing",
+    href: "/blog",
+    lines: posts.map(({ id, data }) => ({
+      name: data.title,
+      href: `/blog/${id}`,
+      date: data.pubDate,
+    })),
+  },
+  {
+    tr: "Notlar",
+    en: "Notes",
+    href: "/notes",
+    lines: notes.map(({ id, data }) => ({
+      name: data.title,
+      href: `/notes/${id}`,
+      date: data.pubDate,
+    })),
+  },
+  { tr: "Başka yerlerde", en: "Elsewhere", lines: elsewhere },
+].filter(({ lines }) => lines.length > 0)
 ---
 
 <Layout>
-  <main class="mx-auto flex max-w-2xl flex-col items-start gap-6 px-6 py-16">
-    <h1 class="text-2xl font-medium">yeit.dev</h1>
-    <a href="/blog" class={buttonVariants()}>
-      Blog
-    </a>
-  </main>
+  <header class="home-head" data-in style="--rise: 12px">
+    <h1>{NAME}</h1>
+    <span class="clock" data-clock>
+      <button type="button" aria-expanded="false" aria-controls="clock-card">
+        <svg
+          width="16"
+          height="10"
+          viewBox="0 0 16 10"
+          aria-hidden="true"
+        ></svg>
+        Türkiye <time></time>
+      </button>
+      <span id="clock-card" class="clock-card"></span>
+    </span>
+    <svg class="tally" data-tally role="img" height="9"></svg>
+  </header>
+
+  <div class="mt-5" data-in style="--rise: 8px; --at: 110ms">
+    <p class="text-muted-foreground">
+      <Words {...BIO} />
+    </p>
+    <div class="languages mt-4" role="radiogroup" aria-label="Dil / Language">
+      <button type="button" role="radio" data-language="tr" lang="tr">
+        Türkçe
+      </button>
+      <span class="knob" aria-hidden="true"></span>
+      <button type="button" role="radio" data-language="en" lang="en">
+        English
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-16 flex flex-col gap-14">
+    {sections.map(({ tr, en, href, lines }, index) => (
+      <section data-in style={`--at: ${220 + index * 60}ms`}>
+        <h2 class="mb-2 font-normal text-muted-foreground">
+          {href ? (
+            <a href={href} class="link">
+              <Words tr={tr} en={en} />
+            </a>
+          ) : (
+            <Words tr={tr} en={en} />
+          )}
+        </h2>
+        <ul class="lines">
+          {lines.map((line) => (
+            <Row {...line} />
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
 </Layout>
+
+<script>
+  import "@/scripts/clock"
+  import "@/scripts/visits"
+  import {
+    currentLang,
+    onLanguageChange,
+    setLanguage,
+  } from "@/scripts/language"
+
+  const radios = [
+    ...document.querySelectorAll<HTMLButtonElement>("[data-language]"),
+  ]
+
+  const sync = () => {
+    for (const radio of radios) {
+      const checked = radio.dataset.language === currentLang()
+      radio.ariaChecked = String(checked)
+      radio.tabIndex = checked ? 0 : -1
+    }
+  }
+  sync()
+  onLanguageChange(sync)
+
+  for (const radio of radios)
+    radio.addEventListener("click", () =>
+      setLanguage(radio.dataset.language === "en" ? "en" : "tr")
+    )
+
+  radios[0].parentElement!.addEventListener("click", (event) => {
+    if ((event.target as Element).matches(".knob"))
+      setLanguage(currentLang() === "en" ? "tr" : "en")
+  })
+  radios[0].parentElement!.addEventListener("keydown", (event) => {
+    if (!event.key.startsWith("Arrow")) return
+    event.preventDefault()
+    const next = radios.find((radio) => radio.ariaChecked !== "true")!
+    next.focus()
+    next.click()
+  })
+</script>

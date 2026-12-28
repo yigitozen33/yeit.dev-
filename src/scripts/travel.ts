@@ -25,3 +25,9 @@ document.addEventListener("click", (event) => {
   if (heading) heading.style.viewTransitionName = ""
   title.style.viewTransitionName = NAME
 })
+
+// The header holds still between pages, but only from its place at the top.
+const header = document.querySelector<HTMLElement>(".site-header")!
+window.addEventListener("pageswap", () => {
+  header.style.viewTransitionName = scrollY > 0 ? "none" : ""
+})

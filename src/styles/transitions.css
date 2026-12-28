@@ -18,16 +18,31 @@
   animation: vt-in 220ms var(--ease-out) 60ms both;
 }
 
+/*
+  The header is in the same place on both pages, so the new one is simply
+  there. When one of them is scrolled (scripts/travel.ts) it fades with its
+  page instead. That exception is an :only-child because Chrome never matches
+  :not(:only-child) here.
+*/
 .site-header {
   view-transition-name: site-header;
 }
 
-::view-transition-old(site-header):not(:only-child) {
+::view-transition-group(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-old(site-header) {
   display: none;
 }
 
-::view-transition-new(site-header):not(:only-child) {
-  animation: none;
+::view-transition-new(site-header):only-child {
+  animation: vt-in 220ms var(--ease-out) 60ms both;
+}
+
+::view-transition-old(site-header):only-child {
+  display: block;
 }
 
 /*

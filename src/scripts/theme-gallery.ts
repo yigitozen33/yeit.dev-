@@ -84,7 +84,10 @@ if (root) {
 
     const dt = Math.min((now - then) / 1000, 1 / 30)
     then = now
-    state = step(state, y, dt, shape, open?.index)
+    // The row waits for a closed shop to fade out: every frame of a zoom would
+    // wait for a live one to draw itself at the new size.
+    const fading = !open && row.querySelector("iframe")
+    state = step(state, y, dt, shape, fading ? state.on : open?.index)
     const x = left(state, shape)
     const zoom = state.zoom[0]
 
@@ -172,8 +175,6 @@ if (root) {
     links[index].inert = false
     sheet.close()
     status.textContent = ""
-    // The still covers the shop before the row steps back: every frame of a
-    // zoom waits for a live shop to draw itself at the new size.
     const wait = shop.isConnected ? FADE : 0
     setTimeout(() => {
       shop.remove()

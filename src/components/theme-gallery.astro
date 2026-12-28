@@ -25,13 +25,6 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
 
   <div class="themes-track" style={`--count: ${themes.length}`} data-track>
     <div class="themes-stage" data-stage>
-      <div class="themes-map" aria-hidden="true" data-map>
-        {themes.map((theme) => (
-          <Image {...still} src={theme.still} width={96} quality={50} />
-        ))}
-        <div class="themes-view" data-view></div>
-      </div>
-
       <ul class="themes-row" data-row>
         {themes.map((theme) => (
           <li class="theme" data-name={theme.name} data-store={theme.store}>
@@ -64,12 +57,32 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
           </li>
         ))}
       </ul>
+
+      <div class="themes-map" aria-hidden="true" data-map>
+        {themes.map((theme) => (
+          <Image
+            {...still}
+            src={theme.still}
+            width={96}
+            quality={50}
+            draggable="false"
+          />
+        ))}
+        <div class="themes-view" data-view></div>
+      </div>
     </div>
   </div>
 
   <dialog class="theme-sheet" data-sheet></dialog>
-  <p class="sr-only" role="status" data-status></p>
-  <template data-bar>
+  <template data-parts>
+    <span class="theme-state note">
+      <span>
+        , <Words tr="açılıyor" en="opening" />
+      </span>
+      <span>
+        , <Words tr="canlı mağaza" en="live shop" />
+      </span>
+    </span>
     <div class="theme-bar">
       <a {...external} data-to="store">
         <Words tr="Tema sayfası" en="Theme page" />
@@ -78,13 +91,20 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
         <Words tr="Yeni sekmede aç" en="Open in new tab" />
       </a>
       <button type="button">
-        <Words tr="Kapat" en="Close" />
-        <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
-          <path d="M1 1L8 8M8 1L1 8"></path>
-        </svg>
+        <span class="when-shut">
+          <Words tr="Mağazayı aç" en="Open shop" />
+        </span>
+        <span class="when-open">
+          <Words tr="Kapat" en="Close" />
+          <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
+            <path d="M1 1L8 8M8 1L1 8"></path>
+          </svg>
+        </span>
       </button>
     </div>
+    <div class="theme-progress"></div>
   </template>
+  <p class="sr-only" role="status" data-status></p>
 </section>
 
 <script>

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content"
 
+import GlassHero from "@/components/glass-hero.astro"
 import Row from "@/components/row.astro"
 import Words from "@/components/words.astro"
 import { BIO, elsewhere, software, work } from "@/data/home"
@@ -39,6 +40,8 @@ const sections = [
 ---
 
 <Layout>
+  <GlassHero slot="intro" />
+
   <div class="relative z-10" data-in style="--rise: 8px; --at: 110ms">
     <p>
       <Words {...BIO} />

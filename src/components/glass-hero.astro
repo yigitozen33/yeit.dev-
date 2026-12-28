@@ -1,0 +1,46 @@
+---
+import "@/styles/glass-hero.css"
+
+import nearLeft from "@/assets/clouds/near-left.avif"
+import nearRight from "@/assets/clouds/near-right.avif"
+import row from "@/assets/glass/row.avif"
+import stack from "@/assets/glass/stack.avif"
+import Words from "@/components/words.astro"
+---
+
+<div class="glass-hero" data-glass>
+  <div class="glass-sky" aria-hidden="true"></div>
+  <div class="glass-clouds" aria-hidden="true">
+    {[nearLeft, nearRight].map((cloud) => (
+      <img src={cloud.src} width={cloud.width} height={cloud.height} alt="" />
+    ))}
+  </div>
+
+  <div class="glass-stage">
+    {/* What everyone sees first, and what stays where the glass can't run. */}
+    <picture data-in>
+      <source
+        media="(max-width: 639px)"
+        srcset={stack.src}
+        width={stack.width}
+        height={stack.height}
+      />
+      <img
+        src={row.src}
+        width={row.width}
+        height={row.height}
+        alt="ikas"
+        fetchpriority="high"
+      />
+    </picture>
+    <button type="button" hidden>
+      <span class="sr-only">
+        <Words tr="Logoyu çevir" en="Turn the logo" />
+      </span>
+    </button>
+  </div>
+</div>
+
+<script>
+  import "@/scripts/glass/hero"
+</script>

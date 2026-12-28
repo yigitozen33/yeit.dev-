@@ -20,6 +20,12 @@ export interface Place {
   href: string
 }
 
+export interface Skill {
+  name: string
+  /** On GitHub, "owner/repo". */
+  repo: string
+}
+
 export const NAME = "Yiğit Özen"
 
 export const BIO: Words = {
@@ -34,6 +40,19 @@ export const BIO: Words = {
 export const places: Place[] = [
   { name: "X", suffix: "’te", href: "https://x.com/yigeyn" },
   { name: "GitHub", suffix: "’da", href: "https://github.com/yigitozen33" },
+]
+
+export const work: Line[] = [
+  {
+    name: "ikas",
+    note: { tr: "Frontend Developer", en: "Frontend Developer" },
+    href: "https://ikas.com",
+  },
+]
+
+/** One `npx skills add` away. A skill is listed once its repo is public. */
+export const skills: Skill[] = [
+  { name: "ikas-pendev", repo: "yigitozen33/ikas-pendev-skill" },
 ]
 
 export const elsewhere: Line[] = [

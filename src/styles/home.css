@@ -89,6 +89,117 @@
 }
 
 /*
+  A skill to take away: its name, and under it the line that installs it. The
+  line is one button; the corner of it says that the copy was made.
+*/
+.skills {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.3125rem;
+}
+
+.skill {
+  overflow: clip;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.skill > a,
+.skill > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+}
+
+.skill svg {
+  flex: none;
+  color: var(--muted-foreground);
+  transition:
+    color 140ms ease,
+    translate 200ms var(--ease-out);
+}
+
+.skill > button {
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+
+.skill code {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* The repo goes to the next line whole, if it fits there. */
+.skill code > span {
+  display: inline-block;
+}
+
+.skill code::before {
+  content: "$ ";
+  color: var(--muted-foreground);
+}
+
+.skill > :focus-visible {
+  outline: 1.5px solid var(--foreground);
+  outline-offset: -1.5px;
+}
+
+.skill > a:focus-visible {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.skill > button:focus-visible {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill > :hover svg {
+    color: var(--foreground);
+  }
+
+  .skill > a:hover svg {
+    translate: 1px -1px;
+  }
+
+  .skill > button:hover {
+    background: color-mix(in srgb, var(--muted), var(--border));
+  }
+}
+
+/* The two icons share a cell, and one takes over from the other. */
+.copy-icon {
+  display: grid;
+  flex: none;
+}
+
+.copy-icon svg {
+  grid-area: 1 / 1;
+  transition:
+    color 140ms ease,
+    opacity 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+
+.skill > button:not([data-copied]) .copy-icon > :last-child,
+.skill > button[data-copied] .copy-icon > :first-child {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.skill > button[data-copied] svg {
+  color: var(--foreground);
+}
+
+/*
   Text that is told rather than listed, after lue.studio: two inks, and thin
   cloud drifting over both, so that words fade out and come back. The cloud is
   the paper's own colour, which makes it invisible everywhere but on the text.
@@ -101,34 +212,8 @@
   text-wrap: pretty;
 }
 
-.told p + p {
-  margin-top: 0.8em;
-}
-
-.told-lead {
-  margin-bottom: 1em;
-  font-size: clamp(var(--text-title), 1.4rem + 1.2vw, 2.25rem);
-  line-height: 1.2;
-  letter-spacing: var(--text-title--letter-spacing);
-}
-
 .told .aside {
   color: var(--muted-foreground);
-}
-
-.told-lead .aside {
-  display: block;
-}
-
-.told a {
-  white-space: nowrap;
-  text-decoration: underline 1.5px var(--faint);
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color 150ms ease;
-}
-
-.told a:hover {
-  text-decoration-color: currentColor;
 }
 
 .mist {
@@ -143,7 +228,6 @@
     display: block;
     overflow: clip;
     pointer-events: none;
-    transition: opacity 300ms var(--ease-out);
   }
 
   /* Two sheets at two speeds, so the same gap never comes by twice. */
@@ -163,11 +247,6 @@
     mask-position: 23rem 13rem;
     animation-duration: 110s;
   }
-
-  /* It clears for whoever is about to follow a link. */
-  .told:has(a:is(:hover, :focus-visible)) .mist {
-    opacity: 0;
-  }
 }
 
 @keyframes mist {
@@ -176,7 +255,7 @@
   }
 }
 
-/* Under the telling, on a line: the language, and the time in Turkey. */
+/* Under the intro, on a line: the language, and the time in Turkey. */
 .instruments {
   position: relative;
   display: flex;
@@ -395,6 +474,14 @@ html:not([data-seen]) [data-in] {
 
   .knob::after {
     transition: none;
+  }
+
+  .skill > a:hover svg {
+    translate: none;
+  }
+
+  .copy-icon svg {
+    scale: 1 !important;
   }
 
   .clock time > span {

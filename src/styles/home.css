@@ -88,7 +88,90 @@
   }
 }
 
-/* Under the bio, on a line: the language, and the time in Turkey. */
+/*
+  Text that is told rather than listed, after lue.studio: two inks, and thin
+  cloud drifting over both, so that words fade out and come back. The cloud is
+  the paper's own colour, which makes it invisible everywhere but on the text.
+*/
+.told {
+  position: relative;
+  font-size: clamp(var(--text-lead), 1.1rem + 0.55vw, 1.5rem);
+  line-height: 1.4;
+  letter-spacing: var(--text-lead--letter-spacing);
+}
+
+.told-lead {
+  margin-bottom: 1em;
+  font-size: clamp(var(--text-title), 1.4rem + 1.2vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+.told .aside {
+  color: var(--muted-foreground);
+}
+
+.told-lead .aside {
+  display: block;
+}
+
+.told a {
+  white-space: nowrap;
+  text-decoration: underline 1px var(--faint);
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 150ms ease;
+}
+
+.told a:hover {
+  text-decoration-color: currentColor;
+}
+
+.mist {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (not (prefers-contrast: more)) {
+  .mist {
+    --tile: 64rem;
+    position: absolute;
+    inset: -1rem -1.5rem;
+    display: block;
+    overflow: clip;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  /* Two sheets at two speeds, so the same gap never comes by twice. */
+  .mist::before,
+  .mist::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% + var(--tile));
+    background: var(--background);
+    mask: url("../assets/clouds/mist.webp") 0 0 / var(--tile)
+      calc(var(--tile) / 2);
+    animation: mist 70s linear infinite;
+  }
+
+  .mist::after {
+    mask-position: 23rem 13rem;
+    animation-duration: 110s;
+  }
+
+  /* It clears for whoever is about to follow a link. */
+  .told:has(a:is(:hover, :focus-visible)) .mist {
+    opacity: 0;
+  }
+}
+
+@keyframes mist {
+  to {
+    transform: translateX(calc(var(--tile) * -1));
+  }
+}
+
+/* Under the telling, on a line: the language, and the time in Turkey. */
 .instruments {
   position: relative;
   display: flex;

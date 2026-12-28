@@ -1,11 +1,12 @@
 ---
 import { getCollection } from "astro:content"
 
+import About from "@/components/about.astro"
 import GlassHero from "@/components/glass-hero.astro"
 import Row from "@/components/row.astro"
 import ThemeGallery from "@/components/theme-gallery.astro"
 import Words from "@/components/words.astro"
-import { BIO, elsewhere, software, work } from "@/data/home"
+import { BIO, elsewhere } from "@/data/home"
 import Layout from "@/layouts/main.astro"
 import { visiblePosts } from "@/lib/blog"
 import { url } from "@/lib/url"
@@ -14,8 +15,6 @@ const posts = visiblePosts(await getCollection("blog"), import.meta.env.DEV)
 const notes = visiblePosts(await getCollection("notes"), import.meta.env.DEV)
 
 const sections = [
-  { tr: "İş", en: "Work", lines: work },
-  { tr: "Yazılım", en: "Software", lines: software },
   {
     tr: "Yazılar",
     en: "Writing",
@@ -45,7 +44,11 @@ const sections = [
     <Words {...BIO} />
   </GlassHero>
 
-  <div class="relative z-10" data-in style="--rise: 8px; --at: 110ms">
+  <div data-in style="--rise: 8px; --at: 110ms">
+    <About />
+  </div>
+
+  <div class="relative z-10 mt-20" data-in style="--at: 160ms">
     <div class="instruments">
       <div class="languages" role="radiogroup" aria-label="Dil / Language">
         <button type="button" role="radio" data-language="tr" lang="tr">

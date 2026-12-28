@@ -3,11 +3,19 @@ import "@/styles/theme-gallery.css"
 
 import { Image } from "astro:assets"
 
+import { Wave } from "@/components/loading-ui/wave"
+import Mist from "@/components/mist.astro"
 import Words from "@/components/words.astro"
 import { themes } from "@/data/themes"
 
 const external = { target: "_blank", rel: "noopener noreferrer" }
-const still = { alt: "", format: "avif", loading: "lazy" } as const
+// Not draggable, or a drag along the strip could pick up a picture instead.
+const still = {
+  alt: "",
+  format: "avif",
+  loading: "lazy",
+  draggable: "false",
+} as const
 ---
 
 <section class="themes" aria-labelledby="themes" data-themes>
@@ -15,12 +23,21 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
     <h2 id="themes" class="mb-2 font-normal text-muted-foreground">
       <Words tr="Temalar" en="Themes" />
     </h2>
-    <p>
-      <Words
-        tr="ikas tema mağazasından birkaç tema. Birini aç, demo mağazasını burada gez."
-        en="A few themes from the ikas theme store. Open one and walk around its demo shop."
-      />
-    </p>
+    <div class="told">
+      <p>
+        <Words
+          tr="ikas tema mağazasından üç tema."
+          en="Three themes from the ikas theme store."
+        />{" "}
+        <span class="aside">
+          <Words
+            tr="Birini aç, demo mağazasını burada gez."
+            en="Open one and walk around its demo shop."
+          />
+        </span>
+      </p>
+      <Mist />
+    </div>
   </div>
 
   <div class="themes-track" style={`--count: ${themes.length}`} data-track>
@@ -32,7 +49,7 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
               <p>
                 {theme.name}
                 <span class="note">
-                  , <Words {...theme.sector} />
+                  <Words {...theme.sector} />
                 </span>
               </p>
             </div>
@@ -60,13 +77,7 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
 
       <div class="themes-map" aria-hidden="true" data-map>
         {themes.map((theme) => (
-          <Image
-            {...still}
-            src={theme.still}
-            width={96}
-            quality={50}
-            draggable="false"
-          />
+          <Image {...still} src={theme.still} width={96} quality={50} />
         ))}
         <div class="themes-view" data-view></div>
       </div>
@@ -77,10 +88,10 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
   <template data-parts>
     <span class="theme-state note">
       <span>
-        , <Words tr="açılıyor" en="opening" />
+        <Words tr="açılıyor" en="opening" />
       </span>
       <span>
-        , <Words tr="canlı mağaza" en="live shop" />
+        <Words tr="canlı mağaza" en="live shop" />
       </span>
     </span>
     <div class="theme-bar">
@@ -102,7 +113,9 @@ const still = { alt: "", format: "avif", loading: "lazy" } as const
         </span>
       </button>
     </div>
-    <div class="theme-progress"></div>
+    <div class="theme-progress" aria-hidden="true">
+      <Wave className="size-6 gap-0.5" />
+    </div>
   </template>
   <p class="sr-only" role="status" data-status></p>
 </section>

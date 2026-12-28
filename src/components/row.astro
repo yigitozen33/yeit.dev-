@@ -8,7 +8,7 @@ interface Props extends Line {
   date?: Date
 }
 
-const { name, note, href, when, date } = Astro.props
+const { name, note, href, date } = Astro.props
 const external = href.startsWith("http")
 ---
 
@@ -31,7 +31,6 @@ const external = href.startsWith("http")
         </>
       )}
     </a>
-    {when && <span class="when">{when}</span>}
     {date && (
       <time
         class="when"

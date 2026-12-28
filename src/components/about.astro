@@ -1,0 +1,64 @@
+---
+import Mist from "@/components/mist.astro"
+
+/*
+  What the lists used to say, said. In two inks: the line itself, and what it
+  adds in passing.
+*/
+const { proxykit, pendev, site } = {
+  proxykit: "https://github.com/yigitozen33/proxykit",
+  pendev: "https://github.com/yigitozen33/ikas-pendev-skill",
+  site: "https://github.com/yigitozen33/yeit.dev-",
+}
+const external = { target: "_blank", rel: "noopener noreferrer" }
+---
+
+<div class="told">
+  <div data-t="tr" lang="tr">
+    <p class="told-lead">
+      ikas’ta arayüz geliştiriyorum,
+      <span class="aside">yanında da kendi araçlarımı.</span>
+    </p>
+    <p>
+      <a href={proxykit} {...external}>
+        proxykit
+      </a>
+      , sunucudaki her IPv4 için ayrı bir SOCKS5 proxy açıyor.{" "}
+      <a href={pendev} {...external}>
+        ikas-pendev
+      </a>
+      , ekran görüntüsünden ikas teması tasarlıyor.{" "}
+      <span class="aside">
+        İkisi de açık kaynak,{" "}
+        <a href={site} {...external}>
+          bu sitenin
+        </a>{" "}
+        kodu da GitHub’da.
+      </span>
+    </p>
+  </div>
+  <div data-t="en" lang="en">
+    <p class="told-lead">
+      I build interfaces at ikas,
+      <span class="aside">and a few tools of my own.</span>
+    </p>
+    <p>
+      <a href={proxykit} {...external}>
+        proxykit
+      </a>{" "}
+      opens a SOCKS5 proxy for every IPv4 on your server.{" "}
+      <a href={pendev} {...external}>
+        ikas-pendev
+      </a>{" "}
+      designs ikas themes from screenshots.{" "}
+      <span class="aside">
+        Both are open source, and{" "}
+        <a href={site} {...external}>
+          this site
+        </a>{" "}
+        is on GitHub too.
+      </span>
+    </p>
+  </div>
+  <Mist />
+</div>

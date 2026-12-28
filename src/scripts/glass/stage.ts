@@ -52,6 +52,7 @@ function paint(page: CanvasRenderingContext2D, canvas: Element, hero: Element) {
     ".glass-behind img"
   )) {
     const { left, top, width, height } = cloud.getBoundingClientRect()
+    page.globalAlpha = +getComputedStyle(cloud).opacity
     if (cloud.naturalWidth) page.drawImage(cloud, left, top, width, height)
   }
   const cleared = +getComputedStyle(hero.querySelector(".glass-veil")!).opacity
@@ -203,6 +204,14 @@ export async function stage(
     if (!calm) return
     yaw.at = held.yaw
     pitch.at = held.pitch
+    draw()
+  })
+  // A swipe that turned out to scroll the page was never meant for the bolt.
+  on(button, "pointercancel", () => {
+    dragged = false
+    if (!calm) return
+    yaw.at = YAW
+    pitch.at = PITCH
     draw()
   })
   on(button, "lostpointercapture", () => {

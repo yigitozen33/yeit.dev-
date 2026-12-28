@@ -191,15 +191,23 @@ if (root) {
     link.focus({ preventScroll: true })
   }
 
-  cards.forEach((card, index) => {
-    links[index].addEventListener("click", (event) => {
+  links.forEach((link, index) => {
+    link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return
       event.preventDefault()
       show(index)
     })
-    card.addEventListener("focusin", ({ target }) => {
-      if (shape && (target as Element).matches(":focus-visible")) glide(index)
-    })
+  })
+
+  /** The card focus is in, or was in when the window lost it. */
+  let focused = -1
+  document.addEventListener("focusin", ({ target }) => {
+    const index = cards.findIndex((card) => card.contains(target as Node))
+    // Focus also comes back to a card: from its own shop, and with the window.
+    if (index === focused) return
+    focused = index
+    if (shape && index >= 0 && (target as Element).matches(":focus-visible"))
+      glide(index)
   })
 
   leave.addEventListener("click", dismiss)

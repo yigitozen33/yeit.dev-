@@ -1,12 +1,13 @@
 import svg from "@/assets/ikas.svg?raw"
 
 import { createGlass } from "./glass"
-import { lockup } from "./outline"
+import { bolt } from "./outline"
 import { FREE, HAND, landing, pull, resist } from "./spin"
 
 /*
-  The glass logo on the page: what it sees behind it, how it answers the hand
-  and the pointer, and when it draws. Loaded by hero.ts, three.js in tow.
+  The glass bolt on the page: what it sees behind it, how it answers the hand,
+  the pointer and the scroll, and when it draws. Loaded by hero.ts, three.js in
+  tow. The clouds need none of this: glass-hero.css moves them.
 */
 
 /** The pose at rest: turned enough to show its thickness, easy to read. */
@@ -17,31 +18,49 @@ const PITCH = 0.15
 const THROW = 14
 const NUDGE = 5
 
+/** Through the pinned scene it turns to its other side, seen from below. */
+const TURN = 1.7
+const SINK = -0.7
+/** The scroll is followed a little late, in seconds, as if through thick air. */
+const LAG = 0.12
+
 /** What one frame may take, in milliseconds, and the most rays it may send. */
 const BUDGET = 10
 const RAYS = 7e6
 
 let opened = false
 
-/** Glass shows what is behind it, so it is given a small painting of that. */
+/**
+ * Glass shows what is behind it, so it is given a small painting of that.
+ * Returns how far the sky has cleared, from 0 to 1.
+ */
 function paint(page: CanvasRenderingContext2D, canvas: Element, hero: Element) {
   const area = canvas.getBoundingClientRect()
-  const { top, bottom } = hero.getBoundingClientRect()
+  const scene = hero.querySelector(".glass-scene")!.getBoundingClientRect()
   const style = getComputedStyle(hero)
+  const color = (name: string) => style.getPropertyValue(name)
   page.resetTransform()
   page.scale(page.canvas.width / area.width, page.canvas.height / area.height)
   page.translate(-area.left, -area.top)
-  const sky = page.createLinearGradient(0, top, 0, bottom)
-  sky.addColorStop(0.34, style.getPropertyValue("--sky"))
-  sky.addColorStop(0.95, style.getPropertyValue("--background"))
+  const sky = page.createLinearGradient(0, scene.top, 0, scene.bottom)
+  sky.addColorStop(0, color("--high"))
+  sky.addColorStop(0.42, color("--sky"))
+  sky.addColorStop(0.92, color("--low"))
   page.fillStyle = sky
   page.fillRect(area.left, area.top, area.width, area.height)
   for (const cloud of hero.querySelectorAll<HTMLImageElement>(
-    ".glass-clouds img"
+    ".glass-behind img"
   )) {
     const { left, top, width, height } = cloud.getBoundingClientRect()
+    page.globalAlpha = +getComputedStyle(cloud).opacity
     if (cloud.naturalWidth) page.drawImage(cloud, left, top, width, height)
   }
+  const cleared = +getComputedStyle(hero.querySelector(".glass-veil")!).opacity
+  page.globalAlpha = cleared
+  page.fillStyle = color("--background")
+  page.fillRect(area.left, area.top, area.width, area.height)
+  page.globalAlpha = 1
+  return cleared
 }
 
 /** How long a frame takes to come out, or forever if the canvas stays empty. */
@@ -57,14 +76,13 @@ function time(canvas: HTMLCanvasElement, draw: () => void) {
 export async function stage(
   hero: HTMLElement,
   api: "webgpu" | "webgl",
-  stacked: boolean,
   calm: boolean,
   life: AbortController
 ) {
   const { signal } = life
   const button = hero.querySelector("button")!
-  const share = stacked ? 0.78 : 0.81
-  const glass = await createGlass(api, lockup(svg, stacked), share)
+  const scene = hero.querySelector<HTMLElement>(".glass-scene")!
+  const glass = await createGlass(api, bolt(svg), 0.8)
   if (signal.aborted) return glass.dispose()
   const { canvas } = glass
   canvas.ariaHidden = "true"
@@ -87,18 +105,36 @@ export async function stage(
   let look = { x: 0, y: 0 }
   /** Where the hand wants it, while there is one. */
   let held: { yaw: number; pitch: number } | undefined
+  /** How far through the pinned scene the page is, and the bolt behind it. */
+  let through = 0
+  let turned = 0
+  let cleared = 0
 
-  const draw = () => {
-    // Side on, a tilt would swing the ends of the long logo out of the frame.
-    const tilt = pitch.at * (1 - 0.5 * Math.sin(yaw.at) ** 2)
-    glass.draw(yaw.at, tilt, lampX.at, lampY.at)
+  const progress = () => {
+    const pin = hero.offsetHeight - scene.offsetHeight
+    return pin > 0 ? Math.min(Math.max(scrollY / pin, 0), 1) : 0
+  }
+
+  // The scroll adds to what the hand and the pointer do, so they never fight.
+  const draw = () =>
+    glass.draw(
+      yaw.at + turned * TURN,
+      pitch.at + turned * SINK,
+      lampX.at,
+      lampY.at,
+      cleared
+    )
+
+  const lookBehind = () => {
+    cleared = paint(glass.page, canvas, hero)
+    glass.seen()
   }
 
   let rays = RAYS
   const fit = () => {
     const sent = glass.resize(canvas.clientWidth, canvas.clientHeight, rays)
-    paint(glass.page, canvas, hero)
-    glass.seen()
+    through = turned = progress()
+    lookBehind()
     draw()
     return sent
   }
@@ -170,6 +206,14 @@ export async function stage(
     pitch.at = held.pitch
     draw()
   })
+  // A swipe that turned out to scroll the page was never meant for the bolt.
+  on(button, "pointercancel", () => {
+    dragged = false
+    if (!calm) return
+    yaw.at = YAW
+    pitch.at = PITCH
+    draw()
+  })
   on(button, "lostpointercapture", () => {
     held = undefined
     home = landing(yaw, YAW)
@@ -204,9 +248,18 @@ export async function stage(
   let request = 0
   const step = (now: number) => {
     request = requestAnimationFrame(step)
+    const reached = progress()
+    if (reached !== through) {
+      through = reached
+      lookBehind()
+    }
     // Drifting by itself it moves so slowly that 30 frames a second are plenty.
     const speeds = [yaw, pitch, lampX, lampY].map(({ speed }) => speed)
-    if (!held && Math.hypot(...speeds) < 0.06 && now - last < 30) return
+    const resting =
+      !held &&
+      Math.hypot(...speeds) < 0.06 &&
+      Math.abs(through - turned) < 0.0005
+    if (resting && now - last < 30) return
     const seconds = Math.min(Math.max(now - last, 0), 50) / 1000
     last = now
     clock += seconds
@@ -219,17 +272,23 @@ export async function stage(
     pull(pitch, to.pitch, spring, seconds)
     pull(lampX, look.x, FREE, seconds)
     pull(lampY, -look.y, FREE, seconds)
+    turned += (through - turned) * (1 - Math.exp(-seconds / LAG))
     draw()
   }
 
-  // Out of sight it stops. In a hidden tab the browser stops it by itself.
-  const sight = new IntersectionObserver((entries) => {
-    cancelAnimationFrame(request)
-    if (!entries.at(-1)!.isIntersecting) return
-    last = performance.now()
-    request = requestAnimationFrame(step)
-  })
-  sight.observe(canvas)
+  // Out of sight it stops, and pinned that is once the paper has closed over
+  // it. In a hidden tab the browser stops it by itself.
+  const pinned = hero.offsetHeight > scene.offsetHeight
+  const sight = new IntersectionObserver(
+    (entries) => {
+      cancelAnimationFrame(request)
+      if (!entries.at(-1)!.isIntersecting) return
+      last = performance.now()
+      request = requestAnimationFrame(step)
+    },
+    { rootMargin: pinned ? "-115% 0px 200% 0px" : "0px" }
+  )
+  sight.observe(hero)
   signal.addEventListener("abort", () => {
     sight.disconnect()
     cancelAnimationFrame(request)

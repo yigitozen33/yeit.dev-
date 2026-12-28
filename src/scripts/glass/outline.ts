@@ -10,9 +10,6 @@ export const STRIDE = 8
 /** Curves are cut so that no piece turns more than this, in radians. */
 const TURN = 0.15
 
-/** Stacked, the space between bolt and word, in heights of the logo. */
-const GAP = 0.12
-
 /**
  * Reads SVG path data that sticks to absolute M, H, V, L, C and Z, as the logo
  * does. Coordinates stay in the SVG's own units, with y pointing down.
@@ -94,40 +91,24 @@ export function outline(d: string): number[] {
   return pieces
 }
 
-const bounds = (pieces: number[]) => {
+/**
+ * The logo's bolt, its first path, in the shader's space: centred, y up, and
+ * one unit high.
+ */
+export function bolt(svg: string) {
+  const pieces = outline(/ d="([^"]+)"/.exec(svg)![1])
   const xs = pieces.filter((_, i) => i % STRIDE === 0)
   const ys = pieces.filter((_, i) => i % STRIDE === 1)
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-}
-
-const move = (pieces: number[], x: number, y: number) =>
-  pieces.map((n, i) => [n + x, n + y, n + x, n + y, n, n, n, n][i % STRIDE])
-
-/**
- * The logo in the shader's space: centred, y up, one unit for the height of
- * the SVG. `stacked` sets the bolt above the word, which fills a phone better
- * than one long line; every shape keeps its size and form.
- */
-export function lockup(svg: string, stacked: boolean) {
-  const [bolt, ...letters] = [...svg.matchAll(/ d="([^"]+)"/g)].map(([, d]) =>
-    outline(d)
-  )
-  const unit = Number(/viewBox="0 0 \S+ (\S+)"/.exec(svg)![1])
-  const word = letters.flat()
-  let all = [...bolt, ...word]
-  if (stacked) {
-    const [left, , right, bottom] = bounds(bolt)
-    const [start, top, end] = bounds(word)
-    const x = (start + end - left - right) / 2
-    all = [...move(bolt, x, top - bottom - unit * GAP), ...word]
-  }
-  const [left, top, right, bottom] = bounds(all)
-  const centred = move(all, -(left + right) / 2, -(top + bottom) / 2)
+  const [left, right] = [Math.min(...xs), Math.max(...xs)]
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)]
+  const height = bottom - top
   return {
-    pieces: Float32Array.from(centred, (n, i) => {
-      const size = i % STRIDE < 4 ? unit : 1
-      return (i % 2 ? -n : n) / size
+    pieces: Float32Array.from(pieces, (n, i) => {
+      if (i % STRIDE > 3) return i % 2 ? -n : n
+      return i % 2
+        ? ((top + bottom) / 2 - n) / height
+        : (n - (left + right) / 2) / height
     }),
-    half: [(right - left) / 2 / unit, (bottom - top) / 2 / unit] as const,
+    half: [(right - left) / 2 / height, 0.5] as const,
   }
 }

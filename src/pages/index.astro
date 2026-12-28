@@ -41,12 +41,11 @@ const sections = [
 ---
 
 <Layout>
-  <GlassHero slot="intro" />
+  <GlassHero slot="intro">
+    <Words {...BIO} />
+  </GlassHero>
 
   <div class="relative z-10" data-in style="--rise: 8px; --at: 110ms">
-    <p>
-      <Words {...BIO} />
-    </p>
     <div class="instruments">
       <div class="languages" role="radiogroup" aria-label="Dil / Language">
         <button type="button" role="radio" data-language="tr" lang="tr">

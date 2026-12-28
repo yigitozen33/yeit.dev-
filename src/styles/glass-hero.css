@@ -1,65 +1,95 @@
 /*
-  The opening: the footer's sky the other way up. Blue at the top, paper at
-  the bottom, no line in between, and the logo in glass hanging in it.
+  The opening: the bolt in glass, up among the clouds. The scene is pinned
+  while the reader scrolls down through them, and the last cloud to close over
+  it is the upper edge of the paper the page is written on.
 */
 .glass-hero {
-  /* One measure for logo and sky, so they keep their places at any size. */
-  --width: min(86vw, 140svh, 92rem);
+  --bolt: min(58svh, 74vw);
+  --middle: 46svh;
+  --high: #78b9f7;
+  --low: #cbe7fd;
 
+  position: relative;
+  overflow: clip;
+}
+
+.glass-scene {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-top: 1.5rem;
+  height: 100svh;
+  background: linear-gradient(var(--high), var(--sky) 42%, var(--low) 92%);
 }
 
-.glass-sky {
+.glass-behind,
+.glass-front,
+.glass-veil {
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background: var(--sky);
-  /* Eased by hand, as in the footer. */
-  mask-image: linear-gradient(
-    #000 34%,
-    rgb(0 0 0 / 0.9) 46%,
-    rgb(0 0 0 / 0.66) 60%,
-    rgb(0 0 0 / 0.34) 75%,
-    rgb(0 0 0 / 0.1) 89%,
-    transparent
-  );
 }
 
-/* The clouds end with the page's own color too, wherever they are cut off. */
-.glass-clouds {
-  position: absolute;
-  inset: 0;
+.glass-behind {
   z-index: -1;
-  mask-image: linear-gradient(#000 55%, transparent);
 }
 
-.glass-clouds img {
+.glass-front {
+  pointer-events: none;
+}
+
+.glass-scene :is(.glass-behind, .glass-front) img {
   position: absolute;
-  width: max(32rem, var(--width) * 0.85);
+  top: calc(var(--middle) + var(--y) * var(--bolt) + var(--below, 0) * 100svh);
+  left: calc(50% + var(--x) * var(--bolt));
+  width: calc(var(--width) * var(--bolt));
   max-width: none;
+  height: auto;
+  translate: -50% -50%;
+}
+
+/* Far off, the air between turns them toward the color of the sky. */
+.glass-behind :nth-child(-n + 3) {
+  opacity: 0.8;
+}
+
+.glass-veil {
+  background: var(--background);
+  opacity: 0;
+}
+
+/*
+  The page's paper, with a bank of cloud for its upper edge. It belongs to the
+  page, not to the scene, so the first lines always follow it at the same
+  distance.
+*/
+.glass-paper {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 58rem);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.glass-paper img {
+  width: 100%;
   height: auto;
 }
 
-.glass-clouds :first-child {
-  bottom: -26%;
-  left: -14%;
-}
-
-.glass-clouds :last-child {
-  right: -16%;
-  bottom: -24%;
+/* The bank ends in paper by itself; this carries it on down the page. */
+.glass-paper::after {
+  position: absolute;
+  inset: 80% 0 0;
+  background: linear-gradient(transparent, var(--background) 4rem);
+  content: "";
 }
 
 .glass-stage {
-  position: relative;
-  /* At rest the near end is the longer one: this puts the logo in the middle. */
-  left: calc(var(--width) * -0.033);
-  width: var(--width);
-  aspect-ratio: 20 / 11;
-  margin: 0 auto;
+  position: absolute;
+  top: var(--middle);
+  left: 50%;
+  width: calc(var(--bolt) * 1.28);
+  aspect-ratio: 1;
+  translate: -50% -50%;
 }
 
 /* The still and the glass share one frame, so one fades into the other. */
@@ -102,37 +132,99 @@
 
 .glass-stage button:focus-visible::after {
   position: absolute;
-  inset: 24% 4.5% 20% 11%;
+  inset: 7%;
   outline: 1.5px solid var(--foreground);
   border-radius: 1rem;
   content: "";
 }
 
-/* Phones: the bolt sits above the word, and the clouds drop out of its way. */
-@media (max-width: 639px) {
-  .glass-hero {
-    --width: min(94vw, 26rem);
+/* The page's own first line, so it leaves with the header and not the scene. */
+.glass-line {
+  position: absolute;
+  /* Clear of a phone's toolbar. */
+  top: calc(100svh - clamp(1.5rem, 6svh, 3.5rem));
+  left: max(clamp(1.5rem, 3vw, 2.5rem), calc(50% - 37.5rem + 2.5rem));
+  translate: 0 -100%;
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
 
-    padding-top: 4rem;
-  }
+/*
+  Scrolling. The scene stands still for --pin while everything in it moves,
+  each layer at its own speed, and the paper comes up over it with the page.
+  Without scroll timelines, or with less motion asked for, the opening is the
+  picture above and nothing else.
+*/
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-hero {
+      --pin: 210svh;
 
-  .glass-stage {
-    left: 0;
-    aspect-ratio: 20 / 19;
-  }
+      height: calc(var(--pin) + 100lvh);
+      margin-bottom: -100lvh;
+      view-timeline: --glass;
+    }
 
-  .glass-stage button:focus-visible::after {
-    inset: 10% 6% 8% 9%;
-  }
+    .glass-scene {
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+    }
 
-  .glass-clouds {
-    top: 3rem;
+    .glass-paper {
+      bottom: 100lvh;
+    }
+
+    .glass-paper::after {
+      bottom: -100lvh;
+    }
+
+    .glass-scene img[style],
+    .glass-stage {
+      animation: glass-pass linear both;
+    }
+
+    .glass-stage {
+      --speed: 0.06;
+    }
+
+    .glass-veil {
+      animation: glass-clear linear both;
+    }
+
+    .glass-line {
+      animation: glass-leave linear both;
+    }
+
+    /* Apart from the above: folded into one shorthand, Chrome drops it all. */
+    .glass-hero :is(img[style], .glass-stage, .glass-veil, .glass-line) {
+      animation-timeline: --glass;
+      animation-range: contain;
+    }
   }
 }
 
-/* So narrow that the header takes two lines. */
-@media (max-width: 22rem) {
-  .glass-hero {
-    padding-top: 6.5rem;
+@keyframes glass-pass {
+  to {
+    transform: translateY(calc(var(--speed) * var(--pin) * -1));
+  }
+}
+
+@keyframes glass-clear {
+  35% {
+    opacity: 0;
+  }
+
+  75%,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes glass-leave {
+  12%,
+  to {
+    opacity: 0;
   }
 }

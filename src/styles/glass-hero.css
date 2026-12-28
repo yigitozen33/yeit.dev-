@@ -150,6 +150,14 @@
   letter-spacing: -0.02em;
 }
 
+/* Its letters are as tall as the words around it, and stand on their line. */
+.glass-line svg {
+  display: inline;
+  width: auto;
+  height: 0.79em;
+  vertical-align: -0.03em;
+}
+
 /*
   Scrolling. The scene stands still for --pin while everything in it moves,
   each layer at its own speed, and the paper comes up over it with the page.

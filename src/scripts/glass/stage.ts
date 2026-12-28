@@ -19,7 +19,7 @@ const NUDGE = 5
 
 /** What one frame may take, in milliseconds, and the most rays it may send. */
 const BUDGET = 10
-const RAYS = 8e6
+const RAYS = 7e6
 
 let opened = false
 
@@ -204,8 +204,9 @@ export async function stage(
   let request = 0
   const step = (now: number) => {
     request = requestAnimationFrame(step)
-    // Drifting by itself it moves slowly: 60 frames a second are plenty.
-    if (!held && Math.abs(yaw.speed) < 0.3 && now - last < 12) return
+    // Drifting by itself it moves so slowly that 30 frames a second are plenty.
+    const speeds = [yaw, pitch, lampX, lampY].map(({ speed }) => speed)
+    if (!held && Math.hypot(...speeds) < 0.06 && now - last < 30) return
     const seconds = Math.min(Math.max(now - last, 0), 50) / 1000
     last = now
     clock += seconds

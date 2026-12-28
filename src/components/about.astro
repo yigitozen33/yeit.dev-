@@ -5,80 +5,66 @@ import Mist from "@/components/mist.astro"
   What the lists used to say, said. In two inks: the line itself, and what it
   adds in passing.
 */
-const { proxykit, pendev, site } = {
-  proxykit: "https://github.com/yigitozen33/proxykit",
-  pendev: "https://github.com/yigitozen33/ikas-pendev-skill",
-  site: "https://github.com/yigitozen33/yeit.dev-",
-}
+const proxykit = "https://github.com/yigitozen33/proxykit"
+const pendev = "https://github.com/yigitozen33/ikas-pendev-skill"
 const external = { target: "_blank", rel: "noopener noreferrer" }
 ---
 
 <div class="told">
   <div data-t="tr" lang="tr">
     <p class="told-lead">
-      ikas’ta tema yapıyorum,
-      <span class="aside">arada da kendi araçlarımı.</span>
+      ikas’ta mağaza temaları yapıyorum,
+      <span class="aside">ilk çizimden son satır koda kadar.</span>
     </p>
     <p>
-      Bir eczane sakin durmalı, outdoor markası insanı dışarı çağırmalı, çocuk
-      giyimi biraz oyun oynamalı. Altta hep aynı sepet, aynı ödeme var, ben
-      üstüne her seferinde başka bir dünya kuruyorum.{" "}
+      Her temaya bir fikirle başlıyorum. Sonra o fikri tipografiye, harekete ve
+      en küçük boşluğa kadar taşıyorum.{" "}
       <span class="aside">
-        Yukarıdaki cam şimşek de öyle başladı. Önce bulutların arasında
-        durduğunu hayal ettim, nasıl yapılacağına sonra baktım.
+        Güzel görünmesi yetmiyor, gerçek bir mağazada hızlı da çalışması
+        gerekiyor.
       </span>
     </p>
     <p>
-      Bu işin bir kısmını{" "}
-      <a href={pendev} {...external}>
-        ikas-pendev
-      </a>
-      ’e öğrettim, ekran görüntüsünden ikas teması tasarlıyor.{" "}
-      <a href={proxykit} {...external}>
-        proxykit
-      </a>
-      ’in temalarla ilgisi yok, sunucudaki her IPv4 için ayrı bir SOCKS5 proxy
-      açıyor.{" "}
+      Kalan zamanda yaratıcı arayüzler deniyorum, bu sayfadaki cam şimşek ve
+      bulutlar gibi.{" "}
       <span class="aside">
-        İkisi de açık kaynak,{" "}
-        <a href={site} {...external}>
-          bu sitenin
+        Kendi araçlarımı da yazıyorum.{" "}
+        <a href={pendev} {...external}>
+          ikas-pendev
         </a>{" "}
-        kodu da GitHub’da.
+        ekran görüntüsünden tema tasarlıyor,{" "}
+        <a href={proxykit} {...external}>
+          proxykit
+        </a>{" "}
+        sunucudaki her IPv4 için bir proxy açıyor.
       </span>
     </p>
   </div>
   <div data-t="en" lang="en">
     <p class="told-lead">
-      I make themes at ikas,
-      <span class="aside">and a few tools of my own.</span>
+      I make storefront themes at ikas,
+      <span class="aside">from the first sketch to the last line of code.</span>
     </p>
     <p>
-      A pharmacy has to feel calm, an outdoor brand should pull you outside, and
-      a children’s shop can play a little. The cart and the checkout underneath
-      stay the same, and I get to build a different world on top every time.{" "}
+      Every theme starts with an idea. Then I carry it through the type, the
+      motion and the smallest gap on the page.{" "}
       <span class="aside">
-        The glass bolt up there started that way too. I pictured it between
-        clouds first and worked out how to build it later.
+        Looking good isn’t enough, it has to run fast in a real shop too.
       </span>
     </p>
     <p>
-      I taught part of the job to{" "}
-      <a href={pendev} {...external}>
-        ikas-pendev
-      </a>
-      , which designs ikas themes from screenshots.{" "}
-      <a href={proxykit} {...external}>
-        proxykit
-      </a>{" "}
-      has nothing to do with themes. It opens a SOCKS5 proxy for every IPv4 on
-      your server.{" "}
+      In between I try out creative interfaces, like the glass bolt and the
+      clouds on this page.{" "}
       <span class="aside">
-        Both are open source, and{" "}
-        <a href={site} {...external}>
-          this site
+        I also write my own tools.{" "}
+        <a href={pendev} {...external}>
+          ikas-pendev
         </a>{" "}
-        is on GitHub too.
+        designs themes from screenshots, and{" "}
+        <a href={proxykit} {...external}>
+          proxykit
+        </a>{" "}
+        opens a proxy for every IPv4 on your server.
       </span>
     </p>
   </div>

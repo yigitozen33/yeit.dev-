@@ -1,0 +1,65 @@
+/*
+  The header, on every page: the name at one end, where to find me at the
+  other. It shares a grid cell with the intro (layouts/main.astro) and lies
+  over its top, so only the words take the pointer. Without an intro, its
+  bottom padding is the space before the page.
+*/
+.site-header {
+  --rise: 12px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.875rem 2rem;
+  align-self: start;
+  width: 100%;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 7svh, 4rem) clamp(1.5rem, 3vw, 2.5rem) 2rem;
+  font-size: clamp(1rem, 0.935rem + 0.267vw, 1.1875rem);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.site-header > * {
+  pointer-events: auto;
+}
+
+.site-header h1 {
+  font-weight: 400;
+}
+
+/* See-through ink: the muted grey on paper, and dark enough on the sky. */
+.site-header p {
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+}
+
+.site-header a {
+  color: var(--foreground);
+  text-decoration: underline dashed 1px
+    color-mix(in srgb, var(--foreground) 40%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+/* The name looks the same on every page, so it can hold still between them. */
+.site-header > a {
+  text-decoration-color: transparent;
+}
+
+.site-header a:hover {
+  text-decoration-color: var(--foreground);
+}
+
+/* "X" is 11px wide: give a finger more to aim at. */
+@media (pointer: coarse) {
+  .site-header a {
+    position: relative;
+  }
+
+  .site-header a::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem -0.5rem;
+  }
+}

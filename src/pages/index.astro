@@ -3,7 +3,7 @@ import { getCollection } from "astro:content"
 
 import Row from "@/components/row.astro"
 import Words from "@/components/words.astro"
-import { BIO, elsewhere, NAME, software, work } from "@/data/home"
+import { BIO, elsewhere, software, work } from "@/data/home"
 import Layout from "@/layouts/main.astro"
 import { visiblePosts } from "@/lib/blog"
 import { url } from "@/lib/url"
@@ -39,35 +39,33 @@ const sections = [
 ---
 
 <Layout>
-  <header class="home-head" data-in style="--rise: 12px">
-    <h1>{NAME}</h1>
-    <span class="clock" data-clock>
-      <button type="button" aria-expanded="false" aria-controls="clock-card">
-        <svg
-          width="16"
-          height="10"
-          viewBox="0 0 16 10"
-          aria-hidden="true"
-        ></svg>
-        Türkiye <time></time>
-      </button>
-      <span id="clock-card" class="clock-card"></span>
-    </span>
-    <svg class="tally" data-tally role="img" height="9"></svg>
-  </header>
-
-  <div class="mt-5" data-in style="--rise: 8px; --at: 110ms">
-    <p class="text-muted-foreground">
+  <div class="relative z-10" data-in style="--rise: 8px; --at: 110ms">
+    <p>
       <Words {...BIO} />
     </p>
-    <div class="languages mt-4" role="radiogroup" aria-label="Dil / Language">
-      <button type="button" role="radio" data-language="tr" lang="tr">
-        Türkçe
-      </button>
-      <span class="knob" aria-hidden="true"></span>
-      <button type="button" role="radio" data-language="en" lang="en">
-        English
-      </button>
+    <div class="instruments">
+      <div class="languages" role="radiogroup" aria-label="Dil / Language">
+        <button type="button" role="radio" data-language="tr" lang="tr">
+          Türkçe
+        </button>
+        <span class="knob" aria-hidden="true"></span>
+        <button type="button" role="radio" data-language="en" lang="en">
+          English
+        </button>
+      </div>
+      <span class="clock" data-clock>
+        <button type="button" aria-expanded="false" aria-controls="clock-card">
+          <svg
+            width="16"
+            height="10"
+            viewBox="0 0 16 10"
+            aria-hidden="true"
+          ></svg>
+          Türkiye <time></time>
+        </button>
+        <span id="clock-card" class="clock-card"></span>
+      </span>
+      <svg class="tally" data-tally role="img" height="9"></svg>
     </div>
   </div>
 

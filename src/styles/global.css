@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./prose.css";
+@import "./site-head.css";
 @import "./home.css";
 @import "./sky.css";
 @import "./transitions.css";

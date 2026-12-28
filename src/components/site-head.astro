@@ -1,0 +1,32 @@
+---
+import { NAME, places } from "@/data/home"
+import { findMe } from "@/lib/find-me"
+import { url } from "@/lib/url"
+
+interface Props {
+  /** At home the name is the page's heading; elsewhere it leads back there. */
+  home: boolean
+}
+
+const { home } = Astro.props
+---
+
+<header class="site-header" data-in={home ? "" : undefined}>
+  {home ? <h1>{NAME}</h1> : <a href={url("/")}>{NAME}</a>}
+  {/* Both languages, as words.astro does it, but with links in the words. */}
+  <p>
+    {(["tr", "en"] as const).map((lang) => (
+      <span data-t={lang} lang={lang}>
+        {findMe(places, lang).map((piece) =>
+          typeof piece === "string" ? (
+            piece
+          ) : (
+            <a href={piece.href} target="_blank" rel="noopener noreferrer">
+              {piece.name}
+            </a>
+          )
+        )}
+      </span>
+    ))}
+  </p>
+</header>

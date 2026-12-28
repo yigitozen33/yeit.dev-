@@ -2,7 +2,7 @@ import { currentLang, onLanguageChange } from "./language"
 
 /*
   Çetele: a notch cut into a stick for each one counted. The stick is the
-  line under the name, and each visit is a notch; every fifth crosses the
+  line under the clock, and each visit is a notch; every fifth crosses the
   four before it. The count lives in the reader's browser only.
 */
 

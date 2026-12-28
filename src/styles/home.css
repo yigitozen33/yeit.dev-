@@ -88,14 +88,17 @@
   }
 }
 
-/* Header: the name on a line, the time in Turkey at the other end. */
-.home-head {
+/* Under the bio, on a line: the language, and the time in Turkey. */
+.instruments {
   position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  margin-top: 1.25rem;
   padding-bottom: 0.6875rem;
   border-bottom: 1px solid var(--border);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
 }
 
 .tally {
@@ -188,7 +191,8 @@
 
 .clock-card {
   position: absolute;
-  top: calc(100% + 0.625rem);
+  /* Clear of the line and its notches. */
+  top: calc(100% + 1.25rem);
   right: -0.75rem;
   z-index: 20;
   display: grid;
@@ -231,8 +235,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
   color: var(--muted-foreground);
 }
 

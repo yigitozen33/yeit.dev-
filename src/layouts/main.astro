@@ -1,6 +1,7 @@
 ---
 import "@/styles/global.css"
 
+import SiteHead from "@/components/site-head.astro"
 import SkyFooter from "@/components/sky-footer.astro"
 import { BIO, NAME } from "@/data/home"
 import { url } from "@/lib/url"
@@ -65,18 +66,17 @@ const home = !title
     </script>
   </head>
   <body class="flex min-h-svh flex-col">
-    <div class="mx-auto w-full max-w-[640px] grow px-6 pt-10 sm:pt-14">
-      {!home && (
-        <header class="site-header mb-20 text-small sm:mb-24">
-          <a href={url("/")} class="link">
-            {NAME}
-          </a>
-        </header>
-      )}
-      <main>
-        <slot />
-      </main>
+    {/* One cell: the header lies over the intro, or stands alone without one. */}
+    <div class="grid grid-cols-1 *:col-start-1 *:row-start-1">
+      <SiteHead home={home} />
+      <slot name="intro" />
     </div>
+    <main class="grow">
+      <div class="mx-auto max-w-[640px] px-6 pt-16">
+        <slot />
+      </div>
+      <slot name="wide" />
+    </main>
     <SkyFooter />
     <script>
       import "@/scripts/travel"

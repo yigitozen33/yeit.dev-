@@ -10,9 +10,9 @@ import { currentLang } from "./language"
   centre while the shop loads, unseen, under its still. Closing it, Escape, or
   scrolling the page outside it lets go.
 
-  One bar serves whichever card is in the middle, and moves from head to head
-  as the row travels. The head that has it stays in the middle of the screen.
-  In a sheet the bar joins a copy of the card's head.
+  One bar serves whichever card is in the middle. It stands still over the row,
+  and only the name beside it changes. In a sheet it joins a copy of the card's
+  own head.
 */
 
 /** The shop is laid out this wide and scaled down to the card. */
@@ -30,6 +30,7 @@ if (root) {
   const track = find("track")
   const stage = find("stage")
   const row = find("row")
+  const banner = find("banner")
   const map = find("map")
   const view = find("view")
   const status = find("status")
@@ -39,12 +40,16 @@ if (root) {
   const toggle = bar.querySelector("button")!
   const cards = [...row.children] as HTMLElement[]
   const heads = cards.map((card) => card.querySelector(".theme-head")!)
+  const names = heads.map(
+    (head) => head.firstElementChild!.cloneNode(true) as Element
+  )
+  banner.firstElementChild!.append(...names)
   const links = cards.map((card) => card.querySelector("a")!)
 
   /** Null while the row is a plain scroller. */
   let shape: Shape | null = null
   let state: Row
-  /** The card with the bar on it, in the pinned row. */
+  /** The card the bar speaks for, in the pinned row. */
   let current = -1
   let open: {
     index: number
@@ -64,34 +69,37 @@ if (root) {
     if (!pinned) {
       shape = null
       row.removeAttribute("style")
-      current = -1
-      word.remove()
+      pass(-1)
       bar.remove()
       return
     }
+    // Moving it for nothing would take focus off its button.
+    if (bar.parentElement !== banner) banner.append(bar)
     const card = cards[0].offsetWidth
     shape = {
       card,
       pitch: (track.offsetHeight - stage.offsetHeight) / (cards.length - 1),
       count: cards.length,
-      rest: parseFloat(getComputedStyle(heads[0]).maxWidth) / card,
+      rest: parseFloat(getComputedStyle(banner).maxWidth) / card,
     }
     state ??= settled(scrolled(), shape)
     place = ""
     row.style.setProperty("--shrink", String(card / SHOP))
   }
 
-  /** Puts the bar on a card's head, or on a copy of it. */
-  function equip(index: number, head = heads[index]) {
+  /** Points the bar at a theme, and follows its name with how it is doing. */
+  function point(index: number, name: Element) {
     const { store } = cards[index].dataset
     for (const to of bar.querySelectorAll("a"))
       to.href = to.dataset.to === "store" ? store! : links[index].href
-    head.firstElementChild!.append(word)
-    head.append(bar)
+    name.append(word)
   }
   function pass(index: number) {
-    // Moving it for nothing would take focus off its button.
-    if (index !== current) equip((current = index))
+    if (index === current) return
+    names[current]?.removeAttribute("data-on")
+    current = index
+    names[current]?.setAttribute("data-on", "")
+    if (index >= 0) point(index, names[index])
   }
 
   let frame = 0
@@ -131,10 +139,11 @@ if (root) {
 
     /** The card in the middle of the stage, in fractions of a card. */
     const at = ((shape.card / 2 - x) / zoom - shape.card / 2) / shape.pitch
-    row.style.setProperty("--zoom", String(zoom))
+    banner.style.setProperty("--zoom", String(zoom))
     view.style.setProperty("--at", String(at))
-    if (!open) pass(Math.min(cards.length - 1, Math.max(0, Math.round(at))))
-    row.style.setProperty("--off", `${(at - current) * shape.pitch}px`)
+    // A little past half way, so that stopping there doesn't flip it to and fro.
+    if (!open && Math.abs(at - current) > 0.55)
+      pass(Math.min(cards.length - 1, Math.max(0, Math.round(at))))
   }
   function wake() {
     frame ||= requestAnimationFrame(move)
@@ -187,7 +196,8 @@ if (root) {
       wake()
     } else {
       const head = heads[index].cloneNode(true) as Element
-      equip(index, head)
+      point(index, head.firstElementChild!)
+      head.append(bar)
       sheet.replaceChildren(head, shop, progress)
       sheet.showModal()
     }

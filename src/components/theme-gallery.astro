@@ -42,6 +42,10 @@ const still = {
 
   <div class="themes-track" style={`--count: ${themes.length}`} data-track>
     <div class="themes-stage" data-stage>
+      <div class="theme-head theme-banner" data-banner>
+        <div class="theme-names"></div>
+      </div>
+
       <ul class="themes-row" data-row>
         {themes.map((theme) => (
           <li class="theme" data-name={theme.name} data-store={theme.store}>

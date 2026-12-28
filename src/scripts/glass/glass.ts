@@ -159,6 +159,11 @@ export async function createGlass(
   renderer.outputColorSpace = LinearSRGBColorSpace
   renderer.setClearColor(0, 0)
   await renderer.init()
+  // Every render starts a loop of three's own that only `dispose` would end.
+  // Nothing public stops it, and it would keep the page awake out of sight.
+  const { _animation: loop } = renderer as unknown as {
+    _animation: { stop(): void }
+  }
 
   const { map, reach } = await measure(renderer, logo)
   const turn = uniform(new Matrix3())
@@ -460,6 +465,7 @@ export async function createGlass(
       )
       lamp.value.set(LAMP.x + x * 0.45, LAMP.y + y * 0.35, LAMP.z).normalize()
       renderer.render(quad, quad.camera)
+      loop.stop()
     },
     dispose() {
       map.dispose()

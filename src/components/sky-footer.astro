@@ -2,7 +2,6 @@
 import { Image } from "astro:assets"
 import { getCollection } from "astro:content"
 
-import roofLight from "@/assets/clouds/roof-light.avif"
 import roof from "@/assets/clouds/roof.avif"
 import bank from "@/assets/glass/bank.avif"
 import heap from "@/assets/glass/heap.avif"
@@ -41,13 +40,8 @@ const image = { alt: "", loading: "lazy", decoding: "async" } as const
         {...image}
       />
     ))}
-    <div class="sky-roof" style={`--roof: url(${roof.src})`}>
-      <img
-        src={roofLight.src}
-        width={roofLight.width}
-        height={roofLight.height}
-        {...image}
-      />
+    <div class="sky-roof">
+      <img src={roof.src} width={roof.width} height={roof.height} {...image} />
     </div>
   </div>
 

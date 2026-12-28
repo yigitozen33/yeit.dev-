@@ -50,15 +50,7 @@
   top: 0;
   left: 50%;
   width: max(100%, 58rem);
-  translate: -50% -14%;
-}
-
-.sky-roof::before {
-  position: absolute;
-  inset: 0;
-  background: var(--background);
-  mask: var(--roof) 0 0 / 100% 100% no-repeat;
-  content: "";
+  translate: -50% -6%;
 }
 
 .sky-roof img {

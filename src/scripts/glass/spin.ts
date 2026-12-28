@@ -19,7 +19,7 @@ interface Spring {
 
 /** Tight enough to feel held, loose enough to feel heavy. */
 export const HAND: Spring = { rate: 26, damping: 1 }
-export const FREE: Spring = { rate: 3, damping: 0.62 }
+export const FREE: Spring = { rate: 2.4, damping: 0.6 }
 
 const FULL = Math.PI * 2
 

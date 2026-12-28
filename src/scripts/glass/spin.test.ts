@@ -17,7 +17,7 @@ const release = (start: Moving, seconds: number, fps = 60) => {
 }
 
 test("a slow release swings back to the pose it came from", () => {
-  const path = release({ at: 1.2, speed: 0 }, 4)
+  const path = release({ at: 1.2, speed: 0 }, 6)
   assert.ok(Math.abs(path.at(-1)! - HOME) < 0.001)
   assert.ok(Math.min(...path) < HOME - 0.05, "it swings past once")
   assert.ok(Math.min(...path) > HOME - 0.35, "but only a little")
@@ -25,7 +25,7 @@ test("a slow release swings back to the pose it came from", () => {
 
 test("a throw carries it round, whichever way, and the logo faces front", () => {
   for (const way of [1, -1]) {
-    const path = release({ at: HOME, speed: 14 * way }, 5)
+    const path = release({ at: HOME, speed: 14 * way }, 7)
     assert.ok(Math.abs(path.at(-1)! - HOME - FULL * way) < 0.001)
   }
   assert.equal(landing({ at: HOME, speed: 28 }, HOME), HOME + FULL * 2)

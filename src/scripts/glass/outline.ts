@@ -109,20 +109,18 @@ const move = (pieces: number[], x: number, y: number) =>
  * than one long line; every shape keeps its size and form.
  */
 export function lockup(svg: string, stacked: boolean) {
-  let [bolt, ...letters] = [...svg.matchAll(/ d="([^"]+)"/g)].map(([, d]) =>
+  const [bolt, ...letters] = [...svg.matchAll(/ d="([^"]+)"/g)].map(([, d]) =>
     outline(d)
   )
   const unit = Number(/viewBox="0 0 \S+ (\S+)"/.exec(svg)![1])
+  const word = letters.flat()
+  let all = [...bolt, ...word]
   if (stacked) {
     const [left, , right, bottom] = bounds(bolt)
-    const word = bounds(letters.flat())
-    bolt = move(
-      bolt,
-      (word[0] + word[2] - left - right) / 2,
-      word[1] - bottom - unit * GAP
-    )
+    const [start, top, end] = bounds(word)
+    const x = (start + end - left - right) / 2
+    all = [...move(bolt, x, top - bottom - unit * GAP), ...word]
   }
-  const all = [bolt, ...letters].flat()
   const [left, top, right, bottom] = bounds(all)
   const centred = move(all, -(left + right) / 2, -(top + bottom) / 2)
   return {

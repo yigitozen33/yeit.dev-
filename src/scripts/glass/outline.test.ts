@@ -57,7 +57,7 @@ test("the logo: closed contours, normals leaving the ink on every edge", () => {
   }
 })
 
-test("the bolt: centred, one unit high, and y pointing up", () => {
+test("the bolt: centred, one unit high, y pointing up, not mirrored", () => {
   const { pieces, half } = bolt(svg)
   const at = (axis: number) => pieces.filter((_, i) => i % STRIDE === axis)
   for (const axis of [0, 1]) {
@@ -65,7 +65,11 @@ test("the bolt: centred, one unit high, and y pointing up", () => {
     assert.ok(Math.abs(Math.min(...at(axis)) + half[axis]) < 1e-5)
   }
   assert.equal(half[1], 0.5)
-  // Its upper tip lies right of the lower left corner in the SVG, and here.
-  const tip = at(1).indexOf(Math.max(...at(1)))
-  assert.ok(at(5)[tip] > 0 || at(0)[tip] !== 0)
+  // Upside down a bolt looks the same, but in a mirror its left corner would
+  // be the higher one.
+  const left = at(0).indexOf(Math.min(...at(0)))
+  assert.ok(at(1)[left] < 0)
+  assert.ok(at(4)[left] < -0.9, "its normal points left")
+  const top = at(1).indexOf(Math.max(...at(1)))
+  assert.ok(at(5)[top] > 0.9, "the normal at the top points up")
 })

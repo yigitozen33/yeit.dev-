@@ -229,6 +229,12 @@ export async function stage(
     if (key === "ArrowLeft") push(-NUDGE)
     if (key === "ArrowRight") push(NUDGE)
   })
+  // Pinned, it counts as in view even with the paper over it, so whoever comes
+  // back to it with Shift+Tab is taken up to where it can be seen.
+  on(button, "focus", ({ relatedTarget }) => {
+    if (relatedTarget && button.matches(":focus-visible") && progress() > 0.5)
+      hero.scrollIntoView()
+  })
 
   if (calm) return
 

@@ -1,0 +1,92 @@
+---
+import "@/styles/theme-gallery.css"
+
+import { Image } from "astro:assets"
+
+import Words from "@/components/words.astro"
+import { themes } from "@/data/themes"
+
+const external = { target: "_blank", rel: "noopener noreferrer" }
+const still = { alt: "", format: "avif", loading: "lazy" } as const
+---
+
+<section class="themes" aria-labelledby="themes" data-themes>
+  <div class="mx-auto w-full max-w-[640px] px-6">
+    <h2 id="themes" class="mb-2 font-normal text-muted-foreground">
+      <Words tr="Temalar" en="Themes" />
+    </h2>
+    <p>
+      <Words
+        tr="ikas tema mağazasından birkaç tema. Birini aç, demo mağazasını burada gez."
+        en="A few themes from the ikas theme store. Open one and walk around its demo shop."
+      />
+    </p>
+  </div>
+
+  <div class="themes-track" style={`--count: ${themes.length}`} data-track>
+    <div class="themes-stage" data-stage>
+      <div class="themes-map" aria-hidden="true" data-map>
+        {themes.map((theme) => (
+          <Image {...still} src={theme.still} width={96} quality={50} />
+        ))}
+        <div class="themes-view" data-view></div>
+      </div>
+
+      <ul class="themes-row" data-row>
+        {themes.map((theme) => (
+          <li class="theme" data-name={theme.name} data-store={theme.store}>
+            <div class="theme-head">
+              <p>
+                {theme.name}
+                <span class="note">
+                  , <Words {...theme.sector} />
+                </span>
+              </p>
+            </div>
+            <div class="theme-screen">
+              <a href={theme.demo} {...external} draggable="false">
+                <Image
+                  {...still}
+                  src={theme.still}
+                  width={2160}
+                  widths={[720, 1200, 2160]}
+                  sizes="(min-width: 768px) and (pointer: fine) min(1200px, 92vw, 118vh), min(82vw, 640px)"
+                  quality={60}
+                />
+                <span class="sr-only">
+                  <Words
+                    tr={`${theme.name} temasının demo mağazasını aç`}
+                    en={`Open the demo shop of the ${theme.name} theme`}
+                  />
+                </span>
+              </a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <dialog class="theme-sheet" data-sheet></dialog>
+  <p class="sr-only" role="status" data-status></p>
+  <template data-bar>
+    <div class="theme-bar">
+      <a {...external} data-to="store">
+        <Words tr="Tema sayfası" en="Theme page" />
+      </a>
+      <a {...external} data-to="demo">
+        <Words tr="Yeni sekmede aç" en="Open in new tab" />
+      </a>
+      <button type="button">
+        <Words tr="Kapat" en="Close" />
+        <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
+          <path d="M1 1L8 8M8 1L1 8"></path>
+        </svg>
+      </button>
+    </div>
+  </template>
+</section>
+
+<script>
+  import "@/scripts/theme-gallery"
+</script>

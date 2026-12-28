@@ -49,6 +49,10 @@
   The box travels; the two texts keep their own sizes and hand over, so a
   16px line is never stretched into a 28px heading.
 */
+[data-heading] {
+  view-transition-name: title;
+}
+
 ::view-transition-group(title) {
   animation-duration: 320ms;
   animation-timing-function: var(--ease-in-out);

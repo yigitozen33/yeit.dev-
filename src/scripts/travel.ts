@@ -1,16 +1,16 @@
 /*
   One thing travels between pages: the title of the line the reader
-  clicked, into the heading of the page it opens. Two elements with the same
-  name would cancel the transition, so the name moves to the clicked line.
+  clicked, into the heading of the page it opens. The heading has the name
+  from the stylesheet, so it is there at first paint. Two elements with the
+  same name would cancel the transition, so it moves to the clicked line.
 */
 
-const NAME = "title"
 const heading = document.querySelector<HTMLElement>("[data-heading]")
 
 function reset() {
   for (const name of document.querySelectorAll<HTMLElement>(".row .name"))
     name.style.viewTransitionName = ""
-  if (heading) heading.style.viewTransitionName = NAME
+  if (heading) heading.style.viewTransitionName = ""
 }
 
 reset()
@@ -22,8 +22,8 @@ document.addEventListener("click", (event) => {
   if (!link || link.origin !== location.origin) return
   const title = link.querySelector<HTMLElement>(".name")
   if (!title || !/\/(blog|notes)\/./.test(link.pathname)) return
-  if (heading) heading.style.viewTransitionName = ""
-  title.style.viewTransitionName = NAME
+  if (heading) heading.style.viewTransitionName = "none"
+  title.style.viewTransitionName = "title"
 })
 
 // The header holds still between pages, but only from its place at the top.

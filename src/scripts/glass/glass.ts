@@ -10,6 +10,7 @@ import {
   DataTexture,
   FloatType,
   HalfFloatType,
+  LinearFilter,
   LinearSRGBColorSpace,
   Matrix3,
   NoBlending,
@@ -88,7 +89,7 @@ const MARGIN = 0.12
 const TEXELS = 256
 
 /** Draws the map: direction out of the letter in yz, distance to it in x. */
-function measure(
+async function measure(
   renderer: Renderer,
   { pieces, half }: ReturnType<typeof lockup>
 ) {
@@ -134,8 +135,10 @@ function measure(
     const d = sqrt(best)
     return vec4(select(inside, d.negate(), d), normalize(out), 1)
   })()
+  const quad = new QuadMesh(material)
   renderer.setRenderTarget(map)
-  new QuadMesh(material).render(renderer)
+  await renderer.compileAsync(quad, quad.camera)
+  renderer.render(quad, quad.camera)
   renderer.setRenderTarget(null)
   material.dispose()
   data.dispose()
@@ -157,7 +160,7 @@ export async function createGlass(
   renderer.setClearColor(0, 0)
   await renderer.init()
 
-  const { map, reach } = measure(renderer, logo)
+  const { map, reach } = await measure(renderer, logo)
   const turn = uniform(new Matrix3())
   const size = uniform(new Vector2(1, 1))
   const lamp = uniform(LAMP.clone())
@@ -169,6 +172,8 @@ export async function createGlass(
   page.canvas.height = 256
   const behind: Texture = new CanvasTexture(page.canvas)
   behind.colorSpace = SRGBColorSpace
+  behind.generateMipmaps = false
+  behind.minFilter = LinearFilter
 
   /** The solid at a point: the way out of it, and how far. */
   const solid = Fn(
@@ -407,8 +412,17 @@ export async function createGlass(
     const color = sRGBTransferOETF(sum.xyz.div(sum.w)) as Vec3
     return vec4(color.mul(sum.w), sum.w)
   })()
+  // Compiled ahead so that no frame waits for it. `quad.render()` would swap in
+  // a vertex shader of its own and compile everything again, on the spot.
   const quad = new QuadMesh(material)
   await renderer.compileAsync(quad, quad.camera)
+  if (api === "webgl") {
+    // WebGL has more to compile at the first draw. Sent off now and left alone
+    // for a moment, it is done before anything has to wait for a frame.
+    renderer.render(quad, quad.camera)
+    ;(renderer.getContext() as WebGL2RenderingContext).flush()
+    await new Promise((done) => setTimeout(done, 150))
+  }
 
   return {
     canvas: renderer.domElement,
@@ -445,7 +459,7 @@ export async function createGlass(
         -cp * sy, sp, cp * cy
       )
       lamp.value.set(LAMP.x + x * 0.45, LAMP.y + y * 0.35, LAMP.z).normalize()
-      quad.render(renderer)
+      renderer.render(quad, quad.camera)
     },
     dispose() {
       map.dispose()

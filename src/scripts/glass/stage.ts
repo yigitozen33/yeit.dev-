@@ -103,7 +103,7 @@ export async function stage(
     return sent
   }
 
-  // An audition out of sight: a slower GPU gets fewer rays, and one that can't
+  // Out of sight at first: a slower GPU gets fewer rays, and one that can't
   // send even one for every pixel leaves the stage to the still.
   const sent = fit()
   const cost = Math.min(...[1, 2, 3].map(() => time(canvas, draw)))

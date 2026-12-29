@@ -11,12 +11,12 @@ interface Props {
   description?: string
 }
 
-const { title, description = BIO.tr } = Astro.props
+const { title, description = BIO.en } = Astro.props
 const home = !title
 ---
 
 <!doctype html>
-<html lang="tr">
+<html lang="en" data-lang="en">
   <head>
     <meta charset="utf-8" />
     {/* Inline and first: read after the stylesheet loads, Chrome sometimes drops the transition. */}
@@ -53,8 +53,8 @@ const home = !title
       // Runs before paint: applies the saved language, and counts one visit per session.
       try {
         const root = document.documentElement
-        if (localStorage.getItem("lang") === "en")
-          root.lang = root.dataset.lang = "en"
+        if (localStorage.getItem("lang") === "tr")
+          root.lang = root.dataset.lang = "tr"
         if (sessionStorage.getItem("session")) root.dataset.seen = ""
         else {
           localStorage.setItem("visits", +localStorage.getItem("visits") + 1)
@@ -66,7 +66,7 @@ const home = !title
           sessionStorage.setItem("session", "1")
         }
       } catch {
-        // Storage is blocked: Turkish, first visit.
+        // Storage is blocked: English, first visit.
       }
     </script>
   </head>

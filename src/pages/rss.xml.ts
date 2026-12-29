@@ -10,7 +10,7 @@ export async function GET({ site }: APIContext) {
   const posts = visiblePosts(await getCollection("blog"), false)
   return rss({
     title: NAME,
-    description: BIO.tr,
+    description: BIO.en,
     site: new URL(url("/"), site),
     items: posts.map(({ id, data }) => ({
       title: data.title,

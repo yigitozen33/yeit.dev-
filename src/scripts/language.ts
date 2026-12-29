@@ -1,8 +1,9 @@
 import type { Lang } from "@/lib/blog"
 
 /*
-  Both languages are in the page; CSS hides the other one. A choice is
-  remembered, and the script in <head> applies it before first paint.
+  Both languages are in the page; CSS hides the other one. It opens in
+  English. A choice is remembered, and the script in <head> applies it
+  before first paint.
 */
 
 const root = document.documentElement

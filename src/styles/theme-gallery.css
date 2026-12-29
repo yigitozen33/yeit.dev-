@@ -12,11 +12,6 @@
   margin-top: 3.5rem;
 }
 
-.themes-map,
-.theme-banner {
-  display: none;
-}
-
 .themes-row {
   display: flex;
   gap: var(--gap);
@@ -43,6 +38,12 @@
   line-height: 1.25rem;
   letter-spacing: var(--text-small--letter-spacing);
   white-space: nowrap;
+}
+
+/* For the pinned stage alone. After .theme-head, which would show the banner. */
+.themes-map,
+.theme-banner {
+  display: none;
 }
 
 /* The name leads. All that goes with it is a step smaller, and quieter. */
@@ -135,14 +136,22 @@
 
 /* Once a shop opens, its name is followed by how it is doing. */
 .theme-state,
-.themes[data-open] .note:has(+ .theme-state),
-.themes[data-live] .theme-state > :first-child,
-.themes:not([data-live]) .theme-state > :last-child {
+.themes[data-open] .note:has(+ .theme-state) {
   display: none;
 }
 
+/* Both words take their place, so the name stays put when the shop arrives. */
 .themes[data-open] .theme-state {
-  display: inline;
+  display: grid;
+}
+
+.theme-state > span {
+  grid-area: 1 / 1;
+}
+
+.themes[data-live] .theme-state > :first-child,
+.themes:not([data-live]) .theme-state > :last-child {
+  visibility: hidden;
 }
 
 .theme-bar :is(a, button) {

@@ -10,7 +10,9 @@
 /*
   Inter, variable on weight and optical size, served from /fonts. Latin is
   preloaded; Latin Extended carries ğ, ş and İ. Until it arrives, text sets in
-  Arial resized to Inter's metrics, so the swap doesn't move a line.
+  Arial resized to Inter's metrics, so the swap doesn't move a line. Inter
+  narrows as it grows and Arial doesn't, so larger text has its own sizes,
+  measured on the site's own words at 14, 20 and 28px.
 */
 @font-face {
   font-family: "Inter Variable";
@@ -37,9 +39,27 @@
 @font-face {
   font-family: "Inter Fallback";
   src: local("Arial"), local("ArialMT");
-  size-adjust: 107.12%;
-  ascent-override: 90.44%;
-  descent-override: 22.52%;
+  size-adjust: 105.65%;
+  ascent-override: 91.7%;
+  descent-override: 22.83%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback Lead";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 102.65%;
+  ascent-override: 94.38%;
+  descent-override: 23.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback Title";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 98.64%;
+  ascent-override: 98.21%;
+  descent-override: 24.46%;
   line-gap-override: 0%;
 }
 
@@ -81,6 +101,8 @@
   --font-sans:
     "Inter Variable", "Inter Fallback", -apple-system, "Helvetica Neue",
     system-ui, sans-serif;
+  --font-lead: "Inter Variable", "Inter Fallback Lead", var(--font-sans);
+  --font-title: "Inter Variable", "Inter Fallback Title", var(--font-sans);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --text-caption: 0.8125rem;
@@ -165,6 +187,10 @@
   h3,
   h4 {
     text-wrap: balance;
+  }
+
+  .text-title {
+    font-family: var(--font-title);
   }
 
   p,

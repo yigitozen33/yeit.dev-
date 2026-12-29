@@ -16,6 +16,7 @@
   max-width: 75rem;
   margin: 0 auto;
   padding: clamp(1.5rem, 7svh, 4rem) clamp(1.5rem, 3vw, 2.5rem) 2rem;
+  font-family: var(--font-lead);
   font-size: clamp(1rem, 0.935rem + 0.267vw, 1.1875rem);
   line-height: 1.5;
   pointer-events: none;

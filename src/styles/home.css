@@ -208,6 +208,7 @@
 */
 .told {
   position: relative;
+  font-family: var(--font-lead);
   font-size: clamp(var(--text-lead), 1.1rem + 0.55vw, 1.5rem);
   line-height: 1.4;
   letter-spacing: var(--text-lead--letter-spacing);

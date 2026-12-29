@@ -13,7 +13,7 @@ pnpm dev
 - `draft: true` olanlar yalnızca `pnpm dev` ile görünür. İngilizce yazıya `lang: en` eklenir.
 - Renkler ve yazı boyutları: `src/styles/global.css`. Bulutlu footer: `src/styles/sky.css`
 - Yeni shadcn bileşeni: `pnpm dlx shadcn@latest add dialog`
-- Yayın: `main`'e her push'ta GitHub Pages (`.github/workflows/deploy.yml`). Site içi linkler `url()` ile yazılır (`src/lib/url.ts`).
+- Yayın: Cloudflare, elle: `pnpm build && npx wrangler deploy` (`wrangler.jsonc`). Push siteyi yayınlamaz. Site içi linkler `url()` ile yazılır (`src/lib/url.ts`).
 - Kontroller: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
 
 Tasarım ve etkileşimler Onurhan Demir'in [my-website](https://github.com/onurhan1337/my-website) reposundan uyarlandı. Yazı tipi Inter (`public/fonts/OFL-inter.txt`).

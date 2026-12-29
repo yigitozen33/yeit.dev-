@@ -22,6 +22,9 @@ for (const box of document.querySelectorAll<HTMLElement>("[data-paintings]")) {
   const skill = box.parentElement!
   const paint = box.querySelector<HTMLElement>("[data-paint]")!
   const sheet = box.querySelector<HTMLDialogElement>("[data-sheet]")!
+  // Safari takes a closed dialog out of the top layer at once, and the last of
+  // it would then show inside this box. At the end of the page it is over all.
+  document.body.append(sheet)
 
   let over = false
   let seen = false
@@ -40,7 +43,8 @@ for (const box of document.querySelectorAll<HTMLElement>("[data-paintings]")) {
       )
     }
     const focused = paint.querySelector(":focus-visible")
-    box.toggleAttribute("data-on", over || seen || !!focused || sheet.open)
+    const out = !!sheet.querySelector("img")
+    box.toggleAttribute("data-on", over || seen || !!focused || out)
   }
 
   skill.addEventListener(
@@ -93,78 +97,108 @@ for (const box of document.querySelectorAll<HTMLElement>("[data-paintings]")) {
     return image
   }
 
-  let picture: HTMLImageElement
-  /** The pressed spot, and the frames the picture grows from and to. */
-  let pressed: Point
-  let small: Keyframe
-  let large: Keyframe
-  let motion: Animation | undefined
-  let closing = false
+  /** Where each painting was pressed, in fractions of its large picture. */
+  const spots = new Map<HTMLButtonElement, Point>()
+  /** The one that is open. Others may still be on their way back. */
+  let shown: HTMLButtonElement | undefined
 
-  function open(button: HTMLButtonElement, event: MouseEvent) {
-    const thumb = button.querySelector("img")!
-    const tile = thumb.getBoundingClientRect()
-    const ratio = thumb.naturalWidth / thumb.naturalHeight || 3 / 4
-    pressed = event.detail
-      ? { x: event.clientX, y: event.clientY }
-      : middle(tile)
-
-    picture = ready(button)
-    picture.style.setProperty("--ratio", String(ratio))
-    // The small one stands in until the large one is here.
-    picture.style.backgroundImage = `url("${thumb.currentSrc}")`
-    sheet.prepend(picture)
-    closing = false
-    sheet.showModal()
-
-    // The whole picture where the tile, which crops it, shows it.
-    const { left, top, width, height } = picture.getBoundingClientRect()
+  /** The picture over its tile, which crops it, and by how much smaller. */
+  function onTile(button: HTMLButtonElement, picture: HTMLImageElement) {
+    const tile = button.getBoundingClientRect()
+    const { offsetWidth: width, offsetHeight: height } = picture
     const scale = Math.max(tile.width / width, tile.height / height)
-    const centre = middle(tile)
-    const u = (pressed.x - centre.x) / (width * scale) + 0.5
-    const v = (pressed.y - centre.y) / (height * scale) + 0.5
-    const x = pressed.x - left - u * width
-    const y = pressed.y - top - v * height
+    return {
+      centre: middle(tile),
+      width: width * scale,
+      height: height * scale,
+    }
+  }
+
+  /** Out of its spot or back into it, from wherever the picture is by now. */
+  function move(button: HTMLButtonElement, opening: boolean) {
+    const picture = larges.get(button)!
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = picture
+    const { centre, width, height } = onTile(button, picture)
+    const { x: u, y: v } = spots.get(button)!
+    const x = centre.x + (u - 0.5) * width - offsetLeft - u * offsetWidth
+    const y = centre.y + (v - 0.5) * height - offsetTop - v * offsetHeight
     const spot = `${u * 100}% ${v * 100}%`
     const reach = Math.hypot(
-      Math.max(u, 1 - u) * width,
-      Math.max(v, 1 - v) * height
+      Math.max(u, 1 - u) * offsetWidth,
+      Math.max(v, 1 - v) * offsetHeight
     )
-    picture.style.transformOrigin = spot
-    small = reduced.matches
+    const small: Keyframe = reduced.matches
       ? { opacity: 0 }
       : {
-          transform: `translate(${x}px, ${y}px) scale(${scale})`,
+          transform: `translate(${x}px, ${y}px) scale(${width / offsetWidth})`,
           clipPath: `circle(0px at ${spot})`,
         }
-    large = reduced.matches
+    const large: Keyframe = reduced.matches
       ? { opacity: 1 }
       : {
           transform: "translate(0px, 0px) scale(1)",
           clipPath: `circle(${reach}px at ${spot})`,
         }
-    motion = picture.animate([small, large], {
-      duration: reduced.matches ? 200 : 760,
-      easing: "cubic-bezier(0.35, 0.2, 0, 1)",
-    })
-    sheet.dataset.on = ""
-  }
 
-  /** From wherever the picture is by now, so it can be closed half open. */
-  function close() {
-    if (closing) return
-    closing = true
+    const [before] = picture.getAnimations()
     const { transform, clipPath, opacity } = getComputedStyle(picture)
     const now = reduced.matches ? { opacity } : { transform, clipPath }
-    const from = motion?.playState === "running" ? now : large
-    motion?.cancel()
-    motion = picture.animate([from, small], {
+    const from = before ? now : opening ? small : large
+    before?.cancel()
+    picture.style.transformOrigin = spot
+    if (opening) {
+      picture.animate([from, large], {
+        duration: reduced.matches ? 200 : 760,
+        easing: "cubic-bezier(0.35, 0.2, 0, 1)",
+      })
+      return
+    }
+    picture.animate([from, small], {
       duration: reduced.matches ? 150 : 460,
       easing: "cubic-bezier(0.3, 0.4, 0.1, 1)",
       fill: "forwards",
-    })
-    motion.onfinish = () => sheet.close()
-    delete sheet.dataset.on
+    }).onfinish = () => {
+      // Pressed again just as it arrived.
+      if (shown === button) return
+      picture.remove()
+      sync(centre)
+    }
+  }
+
+  function open(button: HTMLButtonElement, event: MouseEvent) {
+    leave()
+    const picture = ready(button)
+    const back = picture.isConnected
+    if (!back) {
+      const thumb = button.querySelector("img")!
+      const ratio = thumb.naturalWidth / thumb.naturalHeight || 3 / 4
+      picture.style.setProperty("--ratio", String(ratio))
+      // The small one stands in until the large one is here.
+      picture.style.backgroundImage = `url("${thumb.currentSrc}")`
+      sheet.lastElementChild!.before(picture)
+    }
+    shown = button
+    sheet.showModal()
+    // Caught on its way back, it keeps the spot that it grew from.
+    if (!back) {
+      const { centre, width, height } = onTile(button, picture)
+      const { x, y } = event.detail
+        ? { x: event.clientX, y: event.clientY }
+        : centre
+      spots.set(button, {
+        x: (x - centre.x) / width + 0.5,
+        y: (y - centre.y) / height + 0.5,
+      })
+    }
+    move(button, true)
+  }
+
+  /** The page is free again at once; the picture only shows where it went. */
+  function leave() {
+    if (!shown) return
+    const button = shown
+    shown = undefined
+    move(button, false)
   }
 
   for (const button of paint.querySelectorAll("button")) {
@@ -172,15 +206,8 @@ for (const box of document.querySelectorAll<HTMLElement>("[data-paintings]")) {
     button.addEventListener("focus", () => ready(button))
     button.addEventListener("click", (event) => open(button, event))
   }
-  sheet.addEventListener("click", close)
-  sheet.addEventListener("cancel", (event) => {
-    event.preventDefault()
-    close()
-  })
+  sheet.addEventListener("click", () => sheet.close())
   sheet.addEventListener("close", () => {
-    motion?.cancel()
-    delete sheet.dataset.on
-    picture.remove()
-    sync(pressed)
+    if (!sheet.open) leave()
   })
 }

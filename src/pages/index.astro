@@ -146,6 +146,7 @@ const sections = [
   import {
     currentLang,
     onLanguageChange,
+    otherLang,
     setLanguage,
   } from "@/scripts/language"
 
@@ -169,13 +170,12 @@ const sections = [
     )
 
   radios[0].parentElement!.addEventListener("click", (event) => {
-    if ((event.target as Element).matches(".knob"))
-      setLanguage(currentLang() === "en" ? "tr" : "en")
+    if ((event.target as Element).matches(".knob")) setLanguage(otherLang())
   })
   radios[0].parentElement!.addEventListener("keydown", (event) => {
     if (!event.key.startsWith("Arrow")) return
     event.preventDefault()
-    const next = radios.find((radio) => radio.ariaChecked !== "true")!
+    const next = radios.find((radio) => radio.lang === otherLang())!
     next.focus()
     next.click()
   })

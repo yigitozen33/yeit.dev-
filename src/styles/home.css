@@ -412,6 +412,8 @@
   opacity: 0;
   scale: 0.97;
   visibility: hidden;
+  /* Or it would keep the clicks while it fades out. */
+  pointer-events: none;
   transition:
     opacity 100ms var(--ease-out),
     scale 100ms var(--ease-out),
@@ -422,6 +424,7 @@
   opacity: 1;
   scale: 1;
   visibility: visible;
+  pointer-events: auto;
   transition-duration: 180ms, 180ms, 0s;
   transition-delay: 0s;
 }

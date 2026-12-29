@@ -11,20 +11,28 @@ const CHANGED = "site:language"
 export const currentLang = (): Lang =>
   root.dataset.lang === "en" ? "en" : "tr"
 
+/** The last one asked for, which the page may still be fading to. */
+let chosen = currentLang()
+export const otherLang = (): Lang => (chosen === "en" ? "tr" : "en")
+
 export function onLanguageChange(callback: () => void) {
   document.addEventListener(CHANGED, callback)
 }
 
+let timer = 0
+
 /** The words fade out for a beat, change together, and come back. */
 export function setLanguage(lang: Lang) {
-  if (lang === currentLang()) return
+  if (lang === chosen) return
+  chosen = lang
   try {
     localStorage.setItem("lang", lang)
   } catch {
     // Storage is blocked: the choice lasts until the next page.
   }
   root.dataset.swapping = ""
-  setTimeout(() => {
+  clearTimeout(timer)
+  timer = window.setTimeout(() => {
     root.dataset.lang = lang
     root.lang = lang
     document.dispatchEvent(new Event(CHANGED))

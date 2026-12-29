@@ -165,7 +165,9 @@ export async function stage(
 
   const push = (speed: number) => {
     if (calm) {
+      const { opacity } = getComputedStyle(canvas)
       fade?.cancel()
+      canvas.animate({ opacity: [opacity, "1"] }, 200)
       yaw.at += Math.sign(speed) * 0.4
       draw()
       settle()

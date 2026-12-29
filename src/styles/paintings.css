@@ -77,11 +77,13 @@
 
 /*
   A painting on its own. It grows out of the spot that was pressed, which is
-  under the pointer to begin with, and the page fades to paper around it.
+  under the pointer to begin with, and the page fades to paper around it. Closed,
+  it stays in sight until the picture is back, but takes no more clicks.
 */
 .painting-sheet {
   position: fixed;
   inset: 0;
+  z-index: 50;
   width: 100%;
   max-width: none;
   height: 100dvh;
@@ -89,16 +91,22 @@
   place-items: center;
   overflow: clip;
   background: transparent;
-  transition: background-color 300ms ease;
+  pointer-events: none;
+  transition:
+    background-color 300ms ease,
+    display 500ms allow-discrete,
+    overlay 500ms allow-discrete;
 }
 
 .painting-sheet[open] {
   display: grid;
-}
-
-.painting-sheet[data-on] {
   background: var(--background);
+  pointer-events: auto;
   transition-duration: 450ms;
+
+  @starting-style {
+    background: transparent;
+  }
 }
 
 .painting-sheet::backdrop {
@@ -106,6 +114,7 @@
 }
 
 .painting-sheet img {
+  grid-area: 1 / 1;
   height: min(100dvh - 3rem, (100vw - 2rem) / var(--ratio));
   max-width: none;
   aspect-ratio: var(--ratio);

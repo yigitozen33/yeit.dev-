@@ -48,17 +48,17 @@ const image = { alt: "", loading: "lazy", decoding: "async" } as const
   {posts.length + notes.length > 0 && (
     <nav class="mx-auto flex w-full max-w-[640px] justify-end gap-5 px-6 pb-10 text-small">
       {posts.length > 0 && (
-        <a href={url("/blog")} class="hover:underline">
+        <a href={url("/blog")} class="hover:underline active:underline">
           <Words tr="Yazılar" en="Writing" />
         </a>
       )}
       {notes.length > 0 && (
-        <a href={url("/notes")} class="hover:underline">
+        <a href={url("/notes")} class="hover:underline active:underline">
           <Words tr="Notlar" en="Notes" />
         </a>
       )}
       {posts.length > 0 && (
-        <a href={url("/rss.xml")} class="hover:underline">
+        <a href={url("/rss.xml")} class="hover:underline active:underline">
           RSS
         </a>
       )}

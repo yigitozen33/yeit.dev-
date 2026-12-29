@@ -29,8 +29,15 @@
   transition: text-decoration-color 150ms ease;
 }
 
-.prose a:not([data-slot]):hover {
+.prose a:not([data-slot]):active {
   text-decoration-color: var(--foreground);
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prose a:not([data-slot]):hover {
+    text-decoration-color: var(--foreground);
+  }
 }
 
 .prose :is(ul, ol) {
@@ -174,8 +181,14 @@
   transition: color 150ms ease;
 }
 
-.toc a:is(:hover, [aria-current]) {
+.toc a:is(:active, [aria-current]) {
   color: var(--foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    color: var(--foreground);
+  }
 }
 
 @media (min-width: 1180px) {

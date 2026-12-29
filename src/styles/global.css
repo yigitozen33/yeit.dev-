@@ -92,6 +92,13 @@
   --ring: var(--faint);
   --radius: 0.625rem;
 
+  /* Beside the wide page, and never under the notch of a phone on its side. */
+  --gutter: max(
+    clamp(1.5rem, 3vw, 2.5rem),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
+
   /* Entrances and exits start fast; things that cross the screen settle. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -204,8 +211,18 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Held down, a control is a control: no selected label, no "save image". */
   button {
     cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Two quick taps are two taps, not a zoom; and focus scrolls its ring in too. */
+  a,
+  button {
+    touch-action: manipulation;
+    scroll-margin-block: 1.5rem;
   }
 
   :focus-visible {
@@ -224,7 +241,13 @@
   color: var(--muted-foreground);
   transition: color 150ms ease;
 
-  &:hover {
+  &:active {
     color: var(--foreground);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
   }
 }

@@ -5,6 +5,8 @@
   grows out of the pressed spot and goes back into it.
 */
 
+import { currentLang } from "./language"
+
 interface Point {
   x: number
   y: number
@@ -178,6 +180,9 @@ for (const box of document.querySelectorAll<HTMLElement>("[data-paintings]")) {
       sheet.lastElementChild!.before(picture)
     }
     shown = button
+    sheet.ariaLabel = button
+      .querySelector(`[data-name] [lang="${currentLang()}"]`)!
+      .textContent!.trim()
     sheet.showModal()
     // Caught on its way back, it keeps the spot that it grew from.
     if (!back) {

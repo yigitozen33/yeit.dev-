@@ -199,6 +199,7 @@ if (root) {
       point(index, head.firstElementChild!)
       head.append(bar)
       sheet.replaceChildren(head, shop, progress)
+      sheet.ariaLabel = name!
       sheet.showModal()
     }
     root!.dataset.open = ""
@@ -249,8 +250,9 @@ if (root) {
     // Focus also comes back to a card: from its own shop, and with the window.
     if (index === focused) return
     focused = index
-    if (shape && index >= 0 && (target as Element).matches(":focus-visible"))
-      glide(index)
+    if (index < 0 || !(target as Element).matches(":focus-visible")) return
+    if (shape) glide(index)
+    else cards[index].scrollIntoView({ block: "nearest", inline: "start" })
   })
 
   toggle.addEventListener("click", () => (open ? dismiss() : show(current)))

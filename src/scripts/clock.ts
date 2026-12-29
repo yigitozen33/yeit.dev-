@@ -196,6 +196,8 @@ if (root) {
       if (old) old.replaceWith(digit)
       else digits.append(digit)
     })
+    // Digit by digit it would be read out as "0, 9, colon, 5, 6".
+    button.ariaLabel = `Türkiye ${clock.format(now)}`
     root.dataset.ready = ""
   }
 

@@ -49,6 +49,16 @@
   }
 }
 
+/*
+  A finger has no hover, so what it presses answers by itself; a moment late,
+  or every line would light up under a thumb that only scrolls.
+*/
+.row:active,
+.skill > a:active {
+  background: var(--muted);
+  transition: background-color 0s 60ms;
+}
+
 .row:has(> :focus-visible) {
   outline: 1.5px solid var(--foreground);
   outline-offset: -1.5px;
@@ -124,6 +134,10 @@
     translate 200ms var(--ease-out);
 }
 
+.skill > a {
+  transition: background-color 140ms ease;
+}
+
 .skill > button {
   border-top: 1px solid var(--border);
   background: var(--muted);
@@ -148,6 +162,11 @@
 .skill code::before {
   content: "$ ";
   color: var(--muted-foreground);
+}
+
+.skill > button:active {
+  background: color-mix(in srgb, var(--muted), var(--border));
+  transition: background-color 0s 60ms;
 }
 
 .skill > :focus-visible {
@@ -297,8 +316,15 @@
   transition: text-decoration-color 150ms ease;
 }
 
-.about a:hover > span {
+.about a:active > span {
   text-decoration-color: currentColor;
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about a:hover > span {
+    text-decoration-color: currentColor;
+  }
 }
 
 .tally {
@@ -344,7 +370,7 @@
   transition: color 140ms ease;
 }
 
-.clock > button:is(:hover, [aria-expanded="true"]) {
+.clock > button[aria-expanded="true"] {
   color: var(--foreground);
 }
 
@@ -445,8 +471,39 @@
   transition: color 150ms ease;
 }
 
-.languages button:is(:hover, [aria-checked="true"]) {
+.languages button[aria-checked="true"] {
   color: var(--foreground);
+}
+
+:is(.languages, .clock) > button:active {
+  color: var(--foreground);
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.languages, .clock) > button:hover {
+    color: var(--foreground);
+  }
+}
+
+/* One line of text to see, and 44px of it to hit. */
+@media (pointer: coarse) {
+  :is(.languages, .clock) > button,
+  .about a {
+    position: relative;
+  }
+
+  :is(.languages, .clock) > button::before,
+  .knob::before,
+  .about a::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.25rem;
+  }
+
+  .knob::before {
+    inset-block: -0.9375rem;
+  }
 }
 
 .knob {

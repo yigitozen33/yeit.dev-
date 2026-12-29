@@ -12,7 +12,13 @@ const { home } = Astro.props
 ---
 
 <header class="site-header" data-in={home ? "" : undefined}>
-  {home ? <h1 class="sr-only">{NAME}</h1> : <a href={url("/")}>{NAME}</a>}
+  {home ? (
+    <h1 id="name" class="sr-only">
+      {NAME}
+    </h1>
+  ) : (
+    <a href={url("/")}>{NAME}</a>
+  )}
   {/* Both languages, as words.astro does it, but with links in the words. */}
   <p>
     {(["tr", "en"] as const).map((lang) => (

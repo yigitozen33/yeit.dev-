@@ -117,8 +117,6 @@
 .glass-stage button {
   cursor: grab;
   touch-action: pan-y pinch-zoom;
-  user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .glass-stage button:active {
@@ -143,7 +141,7 @@
   position: absolute;
   /* Clear of a phone's toolbar. */
   top: calc(100svh - clamp(1.5rem, 6svh, 3.5rem));
-  left: max(clamp(1.5rem, 3vw, 2.5rem), calc(50% - 37.5rem + 2.5rem));
+  left: max(var(--gutter), calc(50% - 37.5rem + 2.5rem));
   translate: 0 -100%;
   font-family: var(--font-lead);
   font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);

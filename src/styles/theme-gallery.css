@@ -19,6 +19,8 @@
   scroll-padding-inline: var(--edge);
   scroll-snap-type: x mandatory;
   overflow-x: auto;
+  /* At its first card, one more swipe is not a way back to the last page. */
+  overscroll-behavior-x: contain;
 }
 
 .theme {
@@ -97,6 +99,11 @@
   height: 100%;
 }
 
+.theme-screen > a:active img {
+  filter: brightness(0.94);
+  transition: filter 0s 60ms;
+}
+
 .theme-screen:has(> a:focus-visible) {
   outline: 1.5px solid var(--foreground);
   outline-offset: 3px;
@@ -162,15 +169,11 @@
     scale 150ms var(--ease-out);
 }
 
-/* 40px tall to hit. */
+/* 44px tall to hit. */
 .theme-bar :is(a, button)::before {
   content: "";
   position: absolute;
-  inset: -0.625rem -0.5rem;
-}
-
-.theme-bar a:hover {
-  color: var(--foreground);
+  inset: -0.75rem -0.5rem;
 }
 
 /* Both labels take their place, so the button never changes size. */
@@ -184,15 +187,15 @@
 }
 
 .theme-bar button::before {
-  inset: -0.375rem -0.5rem;
+  inset: -0.5rem;
 }
 
 .theme-bar button > span {
   grid-area: 1 / 1;
 }
 
-.theme-bar button:hover {
-  background: color-mix(in srgb, var(--foreground) 84%, var(--background));
+.theme-bar a:active {
+  color: var(--foreground);
 }
 
 .theme-bar button:active {
@@ -205,8 +208,18 @@
   color: var(--foreground);
 }
 
-:is(.themes[data-open], .theme-sheet) .theme-bar button:hover {
-  background: color-mix(in srgb, var(--foreground) 14%, var(--background));
+@media (hover: hover) and (pointer: fine) {
+  .theme-bar a:hover {
+    color: var(--foreground);
+  }
+
+  .theme-bar button:hover {
+    background: color-mix(in srgb, var(--foreground) 84%, var(--background));
+  }
+
+  :is(.themes[data-open], .theme-sheet) .theme-bar button:hover {
+    background: color-mix(in srgb, var(--foreground) 14%, var(--background));
+  }
 }
 
 :is(.themes[data-open], .theme-sheet) .when-shut,
@@ -267,6 +280,9 @@
   max-width: none;
   height: 100dvh;
   max-height: none;
+  /* A shop knows nothing of the notch, so all of it stays clear. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
   flex-direction: column;
   background: var(--background);
   color: var(--foreground);

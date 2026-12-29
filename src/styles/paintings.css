@@ -70,6 +70,11 @@
   cursor: zoom-in;
 }
 
+.paint button:active img {
+  filter: brightness(0.92);
+  transition: filter 0s 60ms;
+}
+
 .paint button:focus-visible {
   outline: 1.5px solid var(--background);
   outline-offset: -4px;

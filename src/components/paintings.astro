@@ -42,10 +42,10 @@ const full = await Promise.all(
       <button type="button" data-full={full[index].src}>
         <Image {...still} widths={widths} src={painting} />
         <span class="sr-only">
-          <Words
-            tr={`Resmi büyüt: ${name.tr}`}
-            en={`Enlarge the painting: ${name.en}`}
-          />
+          <Words tr="Resmi büyüt: " en="Enlarge the painting: " />
+          <span data-name>
+            <Words {...name} />
+          </span>
         </span>
       </button>
     ))}

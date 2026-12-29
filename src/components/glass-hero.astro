@@ -29,7 +29,7 @@ const front = [
 ]
 ---
 
-<div class="glass-hero" data-glass>
+<section class="glass-hero" aria-labelledby="name" data-glass>
   <div class="glass-scene">
     <div class="glass-behind" aria-hidden="true">
       {behind.map(({ cloud, x, y, width, speed }) => (
@@ -83,8 +83,9 @@ const front = [
       <slot />
     </span>
   </p>
-</div>
+</section>
 
 <script>
   import "@/scripts/glass/hero"
+  import "@/scripts/status-bar"
 </script>

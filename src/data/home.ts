@@ -3,6 +3,8 @@
   Lines read "Name, note".
 */
 
+import type { ImageMetadata } from "astro"
+
 import type { Lang } from "@/lib/blog"
 
 export type Words = Record<Lang, string>
@@ -20,10 +22,19 @@ export interface Place {
   href: string
 }
 
+/** A photo and what a skill made of it, in the same frame. */
+export interface Painting {
+  name: Words
+  photo: Promise<{ default: ImageMetadata }>
+  painting: Promise<{ default: ImageMetadata }>
+}
+
 export interface Skill {
   name: string
+  note: Words
   /** On GitHub, "owner/repo". */
   repo: string
+  paintings?: Painting[]
 }
 
 export const NAME = "Yiğit Özen"
@@ -58,7 +69,31 @@ export const work: Line[] = [
 
 /** One `npx skills add` away. A skill is listed once its repo is public. */
 export const skills: Skill[] = [
-  { name: "ikas-pendev", repo: "yigitozen33/ikas-pendev-skill" },
+  {
+    name: "yigit-plein-air",
+    note: {
+      tr: "fotoğrafı resme çevirir",
+      en: "turns your photo into a painting",
+    },
+    repo: "yigitozen33/yigit-skills",
+    paintings: [
+      {
+        name: { tr: "istasyon", en: "the station" },
+        photo: import("@/assets/paintings/station-photo.webp"),
+        painting: import("@/assets/paintings/station.webp"),
+      },
+      {
+        name: { tr: "dağ", en: "the mountain" },
+        photo: import("@/assets/paintings/mountain-photo.webp"),
+        painting: import("@/assets/paintings/mountain.webp"),
+      },
+      {
+        name: { tr: "marmot", en: "the marmot" },
+        photo: import("@/assets/paintings/marmot-photo.webp"),
+        painting: import("@/assets/paintings/marmot.webp"),
+      },
+    ],
+  },
 ]
 
 export const elsewhere: Line[] = [

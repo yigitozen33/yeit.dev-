@@ -1,0 +1,64 @@
+---
+import "@/styles/paintings.css"
+
+import { getImage, Image } from "astro:assets"
+
+import Words from "@/components/words.astro"
+import type { Painting } from "@/data/home"
+
+interface Props {
+  paintings: Painting[]
+}
+
+const { paintings } = Astro.props
+
+const still = {
+  alt: "",
+  format: "avif",
+  loading: "lazy",
+  draggable: "false",
+  width: 640,
+  sizes: "(min-width: 640px) 197px, 31vw",
+} as const
+const widths = [240, 420, 640]
+
+const full = await Promise.all(
+  paintings.map(async ({ painting }) => {
+    const src = (await painting).default
+    return getImage({ src, format: "avif", width: 1536, quality: 65 })
+  })
+)
+---
+
+{/* The photos, and over them the same frames painted, under one mask. */}
+<div class="paintings" data-paintings>
+  <div>
+    {paintings.map(({ photo }) => (
+      <Image {...still} widths={widths} src={photo} />
+    ))}
+  </div>
+  <div class="paint" data-paint>
+    {paintings.map(({ name, painting }, index) => (
+      <button type="button" data-full={full[index].src}>
+        <Image {...still} widths={widths} src={painting} />
+        <span class="sr-only">
+          <Words
+            tr={`Resmi büyüt: ${name.tr}`}
+            en={`Enlarge the painting: ${name.en}`}
+          />
+        </span>
+      </button>
+    ))}
+  </div>
+  <dialog class="painting-sheet" data-sheet>
+    <button type="button">
+      <span class="sr-only">
+        <Words tr="Resmi kapat" en="Close the painting" />
+      </span>
+    </button>
+  </dialog>
+</div>
+
+<script>
+  import "@/scripts/paintings"
+</script>

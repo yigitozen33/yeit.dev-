@@ -27,7 +27,8 @@
   border-radius: inherit;
 }
 
-.row :is(.comma, .note, .when) {
+.row .when,
+:is(.row, .skill) :is(.comma, .note) {
   color: var(--muted-foreground);
   transition: color 140ms ease;
 }
@@ -79,18 +80,19 @@
     flex: 1;
   }
 
-  .row .comma {
+  :is(.row, .skill) .comma {
     display: none;
   }
 
-  .row .note {
+  :is(.row, .skill) .note {
     display: block;
   }
 }
 
 /*
-  A skill to take away: its name, and under it the line that installs it. The
-  line is one button; the corner of it says that the copy was made.
+  A skill to take away: its name and what it does, and under them the line that
+  installs it. The line is one button; the corner of it says that the copy was
+  made.
 */
 .skills {
   display: grid;
@@ -162,7 +164,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .skill > :hover svg {
+  .skill > :hover :is(svg, .comma, .note) {
     color: var(--foreground);
   }
 

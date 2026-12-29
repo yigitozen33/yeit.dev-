@@ -1,12 +1,13 @@
 ---
 import { ArrowUpRight, Check, Copy } from "lucide-react"
 
+import Paintings from "@/components/paintings.astro"
 import Words from "@/components/words.astro"
 import type { Skill } from "@/data/home"
 
 type Props = Skill
 
-const { name, repo } = Astro.props
+const { name, note, repo, paintings } = Astro.props
 ---
 
 {/* The name leads to the source; the line under it is copied with one click. */}
@@ -16,9 +17,16 @@ const { name, repo } = Astro.props
     target="_blank"
     rel="noopener noreferrer"
   >
-    {name}
+    <span>
+      {name}
+      <span class="comma">, </span>
+      <span class="note">
+        <Words {...note} />
+      </span>
+    </span>
     <ArrowUpRight size={16} aria-hidden="true" />
   </a>
+  {paintings && <Paintings {paintings} />}
   <button type="button" data-copy={`npx skills add ${repo}`}>
     <span class="sr-only">
       <Words tr="Komutu kopyala:" en="Copy the command:" />

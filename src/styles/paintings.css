@@ -1,0 +1,142 @@
+/*
+  Photos that are painted under the pointer. Both sets lie on top of each other
+  in the same frame, and one mask over all the painted ones lets the paint run
+  from where the pointer came in, as a single wave across the row. Four discs
+  that grow at their own pace give it the edge of a spill, not of a circle.
+*/
+@property --reach {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.paintings {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+
+.paintings > div {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 1px;
+}
+
+.paintings > div img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.paint {
+  --reach: 0px;
+  --wet: 70px;
+
+  mask-image:
+    radial-gradient(
+      circle at var(--x, 50%) var(--y, 50%),
+      #000 calc(var(--reach) - var(--wet)),
+      transparent var(--reach)
+    ),
+    radial-gradient(
+      circle at calc(var(--x, 50%) + var(--reach) * 0.3)
+        calc(var(--y, 50%) - var(--reach) * 0.22),
+      #000 calc(var(--reach) * 0.86 - var(--wet)),
+      transparent calc(var(--reach) * 0.86)
+    ),
+    radial-gradient(
+      circle at calc(var(--x, 50%) - var(--reach) * 0.34)
+        calc(var(--y, 50%) + var(--reach) * 0.12),
+      #000 calc(var(--reach) * 0.82 - var(--wet)),
+      transparent calc(var(--reach) * 0.82)
+    ),
+    radial-gradient(
+      circle at calc(var(--x, 50%) + var(--reach) * 0.1)
+        calc(var(--y, 50%) + var(--reach) * 0.36),
+      #000 calc(var(--reach) * 0.78 - var(--wet)),
+      transparent calc(var(--reach) * 0.78)
+    );
+  transition: --reach 520ms var(--ease-out);
+}
+
+.paintings[data-on] .paint {
+  --reach: calc(var(--full, 60rem) + var(--wet));
+
+  transition: --reach 1300ms cubic-bezier(0.3, 0.35, 0.4, 1);
+}
+
+.paint button {
+  cursor: zoom-in;
+}
+
+.paint button:focus-visible {
+  outline: 1.5px solid var(--background);
+  outline-offset: -4px;
+}
+
+/*
+  A painting on its own. It grows out of the spot that was pressed, which is
+  under the pointer to begin with, and the page fades to paper around it.
+*/
+.painting-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  place-items: center;
+  overflow: clip;
+  background: transparent;
+  transition: background-color 300ms ease;
+}
+
+.painting-sheet[open] {
+  display: grid;
+}
+
+.painting-sheet[data-on] {
+  background: var(--background);
+  transition-duration: 450ms;
+}
+
+.painting-sheet::backdrop {
+  background: none;
+}
+
+.painting-sheet img {
+  height: min(100dvh - 3rem, (100vw - 2rem) / var(--ratio));
+  max-width: none;
+  aspect-ratio: var(--ratio);
+  border-radius: var(--radius-lg);
+  background-size: cover;
+}
+
+.painting-sheet button {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-out;
+}
+
+.painting-sheet button:focus-visible {
+  outline: 1.5px solid var(--foreground);
+  outline-offset: -0.75rem;
+}
+
+html:has(.painting-sheet[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paint,
+  .paintings[data-on] .paint {
+    mask-image: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .paintings[data-on] .paint {
+    opacity: 1;
+  }
+}
